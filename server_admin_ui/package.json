@@ -1,0 +1,112 @@
+{
+  "name": "terax_server_admin_ui",
+  "version": "1.0.0",
+  "description": "TeraX 双端 Web 平台（Admin 管理后台 + Client 硬件算力门户）",
+  "license": "MIT",
+  "author": "TeraX Contributors",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js production",
+    "build:dev": "node scripts/build.js development",
+    "build:prod": "node scripts/build.js production",
+    "dev": "node scripts/build.js development --serve",
+    "lint": "eslint . --fix",
+    "lint:eslint": "eslint --max-warnings 0 --fix \"src/**/*.{vue,js,jsx,ts,tsx}\"",
+    "lint:lint-staged": "lint-staged",
+    "lint:prettier": "prettier --write \"src/**/*.{js,json,tsx,css,less,scss,vue,html,md}\" --ignore-unknown",
+    "scan:refs": "node scripts/scan_undefined_refs.js",
+    "scan:popper": "node scripts/scan_table_popper_compliance.js src",
+    "preview": "vite preview"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "{!(package)*.json,*.code-snippets,.!(browserslist)*rc}": [
+      "prettier --write --parser json"
+    ],
+    "package.json": [
+      "prettier --write"
+    ],
+    "*.vue": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{scss,less,styl,html}": [
+      "prettier --write"
+    ],
+    "*.md": [
+      "prettier --write"
+    ]
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "2.3.2",
+    "@iconify-json/tabler": "^1.2.49",
+    "@iconify/vue": "^5.0.5",
+    "@tanstack/vue-virtual": "3.13.57",
+    "@terax/frontend-observability": "file:../packages/frontend_observability",
+    "@vueup/vue-quill": "1.5.5",
+    "@vueuse/core": "15.1.0",
+    "currency.js": "^2.0.4",
+    "decimal.js": "^10.6.0",
+    "dompurify": "^3.5.0",
+    "echarts": "6.1.0",
+    "element-plus": "^2.14.9",
+    "file-saver": "2.0.5",
+    "fuse.js": "7.5.0",
+    "highlight.js": "^11.12.0",
+    "katex": "^0.19.1",
+    "lodash": "^4.18.1",
+    "luxon": "^3.7.2",
+    "marked": "^18.4.0",
+    "marked-highlight": "^2.2.4",
+    "marked-katex-extension": "^5.1.13",
+    "normalize.css": "^8.0.1",
+    "nprogress": "0.2.0",
+    "pinia": "4.1.0",
+    "process": "^0.11.10",
+    "qrcode": "1.5.4",
+    "three": "^0.187.0",
+    "vue": "3.5.46",
+    "vue-cropper": "1.1.4",
+    "vue-i18n": "^11.4.24",
+    "vue-router": "5.6.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@iconify-json/logos": "^1.2.21",
+    "@iconify-json/lucide": "^1.2.163",
+    "@iconify-json/simple-icons": "^1.2.105",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/compiler-sfc": "3.5.46",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "assert": "^2.1.0",
+    "browserify-zlib": "^0.2.0",
+    "buffer": "^6.0.3",
+    "crypto-browserify": "^3.12.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "events": "^3.3.0",
+    "globals": "^17.15.0",
+    "postcss-html": "^2.0.1",
+    "prettier": "^3.10.1",
+    "process": "^0.11.10",
+    "rollup-plugin-node-polyfills": "^0.2.1",
+    "sass": "1.108.2",
+    "source-map-js": "^1.2.2",
+    "stream-browserify": "^3.0.0",
+    "unocss": "^66.13.0",
+    "unplugin-auto-import": "21.1.0",
+    "unplugin-vue-setup-extend-plus": "1.0.1",
+    "vite": "8.4.1",
+    "vite-plugin-compression": "0.5.1",
+    "vite-plugin-node-polyfills": "^0.28.0",
+    "vite-plugin-svg-icons": "2.0.1",
+    "vue-eslint-parser": "^10.5.1"
+  },
+  "overrides": {
+    "dompurify": "^3.5.0"
+  }
+}

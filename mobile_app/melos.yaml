@@ -1,0 +1,15 @@
+name: terax_mobile
+packages:
+  - packages/**
+  - apps/**
+
+scripts:
+  analyze:
+    exec: dart analyze --fatal-infos
+    description: 全包静态检查（含架构分层依赖校验）
+  test:
+    exec: flutter test
+    description: 全包单元测试
+  arch_check:
+    run: dart run tool/arch_guard.dart
+    description: 校验 L0->L1->L2->L3->L4 单向依赖与 features/* 零横向引用

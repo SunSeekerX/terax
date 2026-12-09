@@ -1,0 +1,225 @@
+/* shared/styles/markdown.css - 公告 Markdown 渲染样式 */
+
+/* hljs 配色主题:renderMarkdown 走 markedHighlight + highlight.js 产出 span 语义类,但主题 CSS 原先只在
+   chat_markdown.vue 引入(全局副作用)--公告/铃铛/Key 查询/兑换四处展示点在用户没先访问过 chat 页时
+   代码块是单色纯文本,访问过 chat 页后又突然有色,表现为"有时有高亮有时没有"的偶发样式错乱.
+   放这里与渲染样式同源:任何 import 本文件的展示点都自带高亮,主题名与 chat_markdown.vue:15 保持一致.
+   DEC_20260725_165950 */
+@import 'highlight.js/styles/atom-one-dark.css';
+
+/* 代码高亮基础 */
+.ann-markdown .hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 0.8em 1em;
+  border-radius: calc(6px * var(--client-radius-scale, 1));
+  background: var(--code-bg, rgba(128, 128, 128, 0.1));
+  font-size: var(--markdown-font-size, calc(14px + var(--client-font-offset, 0px)));
+  line-height: 1.6;
+}
+
+/* 标题 */
+.ann-markdown h1 {
+  font-size: 1.5em;
+  font-weight: 700;
+  margin: 0.8em 0 0.4em;
+  scroll-margin-top: 0.5rem;
+}
+.ann-markdown h2 {
+  font-size: 1.3em;
+  font-weight: 700;
+  margin: 0.7em 0 0.3em;
+  scroll-margin-top: 0.5rem;
+}
+.ann-markdown h3 {
+  font-size: 1.15em;
+  font-weight: 600;
+  margin: 0.6em 0 0.25em;
+  scroll-margin-top: 0.5rem;
+}
+.ann-markdown h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+  margin: 0.5em 0 0.2em;
+  scroll-margin-top: 0.5rem;
+}
+
+/* 段落 */
+.ann-markdown p {
+  margin: 0.5em 0;
+}
+
+/* 列表 */
+.ann-markdown ul,
+.ann-markdown ol {
+  padding-left: 1.5em;
+  margin: 0.4em 0;
+}
+.ann-markdown ul {
+  list-style: disc;
+}
+.ann-markdown ol {
+  list-style: decimal;
+}
+.ann-markdown li {
+  margin: 0.15em 0;
+}
+.ann-markdown li > p {
+  margin: 0.2em 0;
+}
+
+/* 引用 */
+.ann-markdown blockquote {
+  border-left: calc(3px * var(--client-border-scale, 1)) solid var(--glass-border, rgba(128, 128, 128, 0.3));
+  padding-left: 1em;
+  margin: 0.5em 0;
+  opacity: 0.85;
+}
+
+/* 代码块 */
+.ann-markdown pre {
+  border-radius: calc(6px * var(--client-radius-scale, 1));
+  overflow-x: auto;
+  margin: 0.5em 0;
+  background: var(--code-bg, rgba(128, 128, 128, 0.1));
+}
+.ann-markdown pre code {
+  font-family: var(--t-font-mono, 'Menlo', 'Monaco', 'Consolas', monospace);
+  font-size: var(--markdown-font-size, calc(14px + var(--client-font-offset, 0px)));
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 行内代码 */
+.ann-markdown code {
+  font-family: var(--t-font-mono, 'Menlo', 'Monaco', 'Consolas', monospace);
+  font-size: var(--markdown-font-size, calc(14px + var(--client-font-offset, 0px)));
+}
+.ann-markdown p code,
+.ann-markdown li code,
+.ann-markdown td code {
+  padding: 0.15em 0.4em;
+  border-radius: calc(3px * var(--client-radius-scale, 1));
+  background: var(--code-bg, rgba(128, 128, 128, 0.12));
+}
+
+/* 链接 */
+.ann-markdown a {
+  text-decoration: underline;
+  opacity: 0.85;
+}
+.ann-markdown a:hover {
+  opacity: 1;
+}
+
+/* 表格:外层横向滚动,表本体可按内容变宽,不撑开整篇文档流 */
+.ann-markdown {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+.ann-markdown .md-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  margin: 0.5em 0;
+}
+.ann-markdown table {
+  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  font-size: var(--markdown-font-size, calc(14px + var(--client-font-offset, 0px)));
+}
+.ann-markdown th,
+.ann-markdown td {
+  border: calc(1px * var(--client-border-scale, 1)) solid var(--glass-border, rgba(128, 128, 128, 0.3));
+  padding: 0.4em 0.8em;
+  text-align: left;
+  white-space: nowrap;
+}
+.ann-markdown th {
+  font-weight: 600;
+  background: var(--code-bg, rgba(128, 128, 128, 0.08));
+}
+
+/* 图片 */
+.ann-markdown img {
+  max-width: 100%;
+  border-radius: calc(6px * var(--client-radius-scale, 1));
+  margin: 0.5em 0;
+}
+
+/* 分割线 */
+.ann-markdown hr {
+  border: none;
+  border-top: calc(1px * var(--client-border-scale, 1)) solid var(--glass-border, rgba(128, 128, 128, 0.3));
+  margin: 1em 0;
+}
+
+/* 粗体 */
+.ann-markdown strong {
+  font-weight: 600;
+}
+
+/* 删除线 */
+.ann-markdown del {
+  opacity: 0.5;
+}
+
+/* 任务列表 */
+.ann-markdown ul.contains-task-list {
+  list-style: none;
+  padding-left: 0.5em;
+}
+.ann-markdown .task-list-item input[type='checkbox'] {
+  accent-color: var(--accent);
+  margin-right: 0.4em;
+}
+
+/* GitHub Alert 提示块(NOTE/TIP/IMPORTANT/WARNING/CAUTION):左色条 + 图标标题
+   renderMarkdown(shared/libs/markdown.js 的 blockquote renderer)会把 `> [!WARNING]` 渲染成
+   <div class="md-alert md-alert-warning">,但这套样式原先只存在于 chat_markdown.vue 的 scoped 块,
+   公告/铃铛/Key 查询页/兑换页(四处 .ann-markdown 展示点)里退化成无边框无配色的裸 div,
+   "WARNING"标签变纯文本.规则与 chat_markdown.vue 逐条同源,仅把 .md-body :deep() 前缀换成
+   .ann-markdown(无需 :deep,非 scoped).DEC_20260725_165950 */
+.ann-markdown .md-alert {
+  margin: 0.6rem 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: calc(0.4rem * var(--client-radius-scale, 1));
+  border-left: calc(3px * var(--client-border-scale, 1)) solid currentColor;
+  background: rgba(127, 127, 127, 0.08);
+}
+.ann-markdown .md-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: var(--markdown-font-size, calc(14px + var(--client-font-offset, 0px)));
+  text-transform: capitalize;
+  margin-bottom: 0.15rem;
+}
+.ann-markdown .md-alert-title span:last-child {
+  text-transform: none;
+}
+.ann-markdown .md-alert > *:last-child {
+  margin-bottom: 0;
+}
+.ann-markdown .md-alert-note {
+  color: #3b82f6;
+}
+.ann-markdown .md-alert-tip {
+  color: #10b981;
+}
+.ann-markdown .md-alert-important {
+  color: #8b5cf6;
+}
+.ann-markdown .md-alert-warning {
+  color: #f59e0b;
+}
+.ann-markdown .md-alert-caution {
+  color: #ef4444;
+}
+.ann-markdown .md-alert > :not(.md-alert-title) {
+  color: var(--text-color);
+}

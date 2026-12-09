@@ -1,0 +1,102 @@
+// Smartisan FX - 拟物风格组件覆盖(渐变/内阴影/纹理),致敬锤子科技的精致工业设计
+
+[data-admin-theme][data-theme='smartisan'] {
+  // 输入框: 内凹效果
+  .el-input__wrapper {
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+    border: 1px solid #c4b9ae;
+    background: #faf6f2;
+  }
+
+  // 卡片: 微渐变 + 顶部光泽
+  .el-card {
+    background: linear-gradient(180deg, #f7f2ed 0%, #f5f0eb 100%);
+    border: 1px solid #d4c9be;
+    box-shadow:
+      0 1px 1px rgba(0, 0, 0, 0.04),
+      0 2px 6px rgba(0, 0, 0, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  // 表头: 渐变立体
+  .el-table th {
+    background: linear-gradient(180deg, #ede7e0 0%, #e5ddd5 100%) !important;
+    border-bottom: 1px solid #c4b9ae !important;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  // 侧边栏: 渐变 + 噪声纹理
+  .sidebar-container {
+    background: linear-gradient(180deg, #3c3028 0%, #2c2016 100%);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    > * {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  // 标签页 active: 凸起卡片感
+  .tags-view-wrapper .tags-view-item.active {
+    background: linear-gradient(180deg, #f5f0eb 0%, #ede7e0 100%) !important;
+    color: var(--t-text-primary) !important;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    border: 1px solid #c4b9ae;
+  }
+
+  // 分割线: 双线立体效果
+  .el-divider--horizontal {
+    border-top: 1px solid #c4b9ae;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  // 开关: 内凹轨道
+  .el-switch__core {
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+}
+
+// 暗色覆盖
+[data-admin-theme][data-theme='smartisan'].dark {
+  .el-input__wrapper {
+    background: #1a1410;
+    border: 1px solid rgba(68, 56, 40, 0.6);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  .el-card {
+    background: linear-gradient(180deg, #342a1e 0%, #2c2016 100%);
+    border: 1px solid rgba(68, 56, 40, 0.6);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+
+  .el-table th {
+    background: linear-gradient(180deg, #3c3028 0%, #342a1e 100%) !important;
+    border-bottom: 1px solid rgba(68, 56, 40, 0.6) !important;
+    text-shadow: none;
+  }
+
+  .sidebar-container {
+    background: linear-gradient(180deg, #251d14 0%, #1a1410 100%);
+  }
+
+  .tags-view-wrapper .tags-view-item.active {
+    background: linear-gradient(180deg, #3c3028 0%, #2c2016 100%) !important;
+    border: 1px solid rgba(68, 56, 40, 0.6);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+}

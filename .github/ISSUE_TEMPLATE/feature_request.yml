@@ -1,0 +1,21 @@
+name: Feature Request / Data Correction
+description: Propose a new hardware category, calculator, UI improvement, or hardware spec correction
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Request Type
+      options:
+        - Hardware Spec / Benchmark Correction
+        - New Hardware Category / Driver
+        - Feature Enhancement
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Describe the proposed change, or list product slug + field + verified datasheet link for data corrections.
+    validations:
+      required: true

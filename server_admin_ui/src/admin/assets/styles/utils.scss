@@ -1,0 +1,800 @@
+// 业务分类导航按尺寸档位固定宽度, 不超过主侧栏, 长标签省略并保留 title.
+.admin-business-nav {
+  width: var(--admin-business-nav-width);
+  min-width: min(var(--admin-business-nav-min-width), var(--admin-sidebar-width), calc(100vw - 32px));
+  max-width: min(var(--admin-business-nav-max-width), calc(100vw - 32px));
+  flex-shrink: 0;
+  overflow-x: hidden;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .el-dialog .admin-business-nav {
+    width: min(calc(224px * var(--admin-field-scale)), 32vw);
+    min-width: min(calc(224px * var(--admin-field-scale)), 32vw);
+    max-width: 32vw;
+  }
+}
+
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: inherit;
+  font-family: inherit;
+  font-weight: var(--t-font-weight-medium);
+  line-height: 1.1;
+}
+
+.el-form .el-form-item__label {
+  font-weight: var(--t-font-weight-bold);
+  white-space: nowrap;
+  min-width: max-content;
+  flex-shrink: 0;
+}
+
+// 普通表单控件按内容收敛;显式 max-w-* 可供地址、凭据等长字段覆盖.
+:where(.el-input, .el-select, .el-select-v2, .el-tree-select, .el-input-number, .el-date-editor) {
+  max-width: 100%;
+}
+
+// 范围输入沿用自身配置宽度,不继承 input wrapper 的 flex:1 铺满筛选行。
+.el-date-editor.el-range-editor {
+  flex: 0 1 auto;
+}
+
+:where(.el-input:not(.el-date-editor):not([class*='field-w-'])) {
+  max-width: min(100%, calc(24rem * var(--admin-field-scale)));
+}
+
+:where(.el-select:not([class*='field-w-']), .el-tree-select:not([class*='field-w-'])) {
+  max-width: min(100%, calc(16rem * var(--admin-field-scale)));
+}
+
+:where(.el-select:not([class*='field-w-']):has(.el-select__tags, .el-select__selection .el-tag)) {
+  max-width: min(100%, calc(36rem * var(--admin-field-scale)));
+}
+
+:where(.el-input-number:not([class*='field-w-'])) {
+  max-width: min(100%, calc(9rem * var(--admin-field-scale)));
+}
+
+.el-dialog.scrollbar .el-dialog__body {
+  max-height: 70vh;
+  padding: 10px 20px 0;
+  overflow: auto;
+  overflow-x: hidden;
+}
+
+.el-table {
+  border-radius: var(--t-radius-md);
+  overflow: hidden;
+
+  .el-table__header-wrapper,
+  .el-table__fixed-header-wrapper {
+    th {
+      height: var(--t-table-header-height) !important;
+      background-color: var(--admin-table-header-bg) !important;
+      color: var(--admin-table-header-text);
+      font-size: var(--t-table-header-font-size);
+      word-break: break-word;
+    }
+  }
+
+  .el-table__body-wrapper {
+    .el-button [class*='el-icon-'] + span {
+      margin-left: 1px;
+    }
+  }
+}
+
+
+// 搜索与操作各自成组; 空间不足时操作整组换到紧贴表格的一行。
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(8px * var(--admin-density-scale, 1)) calc(12px * var(--admin-density-scale, 1));
+  margin-bottom: calc(12px * var(--admin-density-scale, 1));
+  flex-shrink: 0;
+
+  > .el-form,
+  > .table-toolbar__search {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: inherit;
+    max-width: 100%;
+  }
+  > .el-row,
+  > .table-toolbar__actions {
+    display: flex;
+    flex: 1 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(4px * var(--admin-density-scale, 1));
+    max-width: 100%;
+    margin: 0 !important;
+  }
+  > .el-form > .el-form-item { max-width: 100%; margin: 0; }
+  > .el-row > .el-col { flex: none; width: auto; max-width: 100%; padding: 0 !important; }
+  .el-form-item__content { min-width: 0; gap: calc(4px * var(--admin-density-scale, 1)); }
+  .el-input, .el-select, .el-date-editor { max-width: 100%; }
+  .el-button + .el-button { margin-left: 0; }
+  .top-right-btn { margin-left: auto; }
+}
+
+// 分配面板只让表体滚动, 提交区由所属 dialog 的 footer 承担。
+.system-user-tabs {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  > .el-tabs__header { flex: none; margin-bottom: 8px; }
+  > .el-tabs__content { flex: 1; min-height: 0; overflow: hidden; }
+  .el-tab-pane { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+}
+.el-dialog__footer > .el-button + .el-button,
+.el-dialog__footer > .dialog-footer > .el-button + .el-button {
+  margin-left: calc(4px * var(--admin-density-scale, 1));
+}
+
+/** 表单布局 **/
+.form-header {
+  margin: 8px 10px 25px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--admin-border);
+  color: #6379bb;
+  font-size: calc(var(--admin-font-reference, 14px) + 1px);
+}
+
+/** 表格布局 **/
+.admin-tab-content:has(.virtual-table, .virtual-native-scroll) {
+  padding-bottom: 0;
+}
+
+.pagination-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: calc(4px * var(--admin-density-scale, 1)) 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.el-pagination {
+  min-width: 0;
+  max-width: 100%;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.el-pagination .el-pager {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+// 原生分页与游标分页共用条数宽度,为字体、四位数挡位和下拉箭头留足空间.
+.el-pagination .el-pagination__sizes .el-select,
+.pagination-size-select {
+  width: max(calc(144px * var(--admin-field-scale, 1)), calc(6em + 48px));
+  min-width: max(calc(144px * var(--admin-field-scale, 1)), calc(6em + 48px));
+  flex-shrink: 0;
+}
+
+.el-pagination .el-pagination__sizes {
+  flex-shrink: 0;
+}
+
+/* tree border */
+.tree-border {
+  width: 100%;
+  margin-top: 5px;
+  border: 1px solid var(--admin-border);
+  border-radius: 4px;
+  background: var(--admin-bg-surface) none;
+}
+
+/** 表格更多操作下拉样式 */
+.el-table .el-dropdown-link {
+  margin-left: 10px;
+  color: var(--t-color-primary);
+  cursor: pointer;
+}
+
+.el-table .el-dropdown,
+.el-icon-arrow-down {
+  font-size: var(--admin-font-tag);
+}
+
+.el-tree-node__content > .el-checkbox {
+  margin-right: 8px;
+}
+
+.list-group-striped > .list-group-item {
+  padding-right: 0;
+  padding-left: 0;
+  border-right: 0;
+  border-left: 0;
+  border-radius: 0;
+}
+
+.list-group {
+  padding-left: 0;
+  list-style: none;
+}
+
+.list-group-item {
+  margin-bottom: -1px;
+  padding: 11px 0;
+  border-top: 1px solid var(--admin-border);
+  border-bottom: 1px solid var(--admin-border);
+  font-size: var(--admin-font-table-header);
+}
+
+.el-card__header {
+  min-height: var(--t-table-header-height);
+  padding: var(--t-card-header-padding) !important;
+}
+
+.el-card__body {
+  padding: var(--t-card-body-padding) !important;
+}
+
+.card-box {
+  margin-bottom: var(--t-density-gap);
+  padding-right: calc(var(--t-density-padding) * 0.75);
+  padding-left: calc(var(--t-density-padding) * 0.75);
+}
+
+.text-muted {
+  color: var(--admin-text-muted);
+}
+
+/* image */
+.img-circle {
+  border-radius: 50%;
+}
+
+.img-lg {
+  width: 120px;
+  height: 120px;
+}
+
+.avatar-upload-preview {
+  position: absolute;
+  top: 50%;
+  width: 200px;
+  height: 200px;
+  overflow: hidden;
+  transform: translate(50%, -50%);
+  border-radius: 50%;
+  box-shadow: var(--admin-shadow);
+}
+
+/* 拖拽列样式 */
+.sortable-ghost {
+  opacity: 0.8;
+  background: #42b983 !important;
+  color: #fff !important;
+}
+
+/* 表格右侧工具栏样式 */
+.top-right-btn {
+  margin-left: auto;
+}
+
+// ========== Dialog body 滚动标准件(el-dialog 加 body-class="dialog-body-scroll") ==========
+.dialog-body-scroll {
+  max-height: 70vh;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-right: 8px;
+}
+@supports not (scrollbar-gutter: stable) {
+  .dialog-body-scroll {
+    padding-right: 12px;
+  }
+}
+
+// ========== 弹窗定高标准件 DEC_20260805_000000 ==========
+// 与 dialog-body-scroll 的分工:那个是"body 自己滚"(表单类长内容,滚整块);
+// 这一组是"body 定高,内容区内部滚,表头吸顶"(带表格的弹窗,靠外层滚会把表头滚走,
+// 宽表不看表头分不清列).两者互斥,同一个弹窗只用一个.
+//
+// 为什么必须是全局共享件而不是各文件自写:这两个类原先没有全局定义,8 个文件挂了类,
+// 5 个各自在 scoped 块里写一份(height 值分别是 540/600/400/640px + 各自的 calc 减数),
+// 另 3 个挂了类却没写样式 -- 类静默失效,不报错,只能靠人记得补.规则治不了这种缺口,抽成共享件才治得了.
+//
+// [机制]高度约束必须从最外层逐层传到表格,断在哪一层,那一层以内的百分比/flex 就失效:
+//    .el-dialog 定高 ->  body flex:1 + min-height:0 ->  el-tabs / .dialog-fill / 直接子表 分配
+//   ->  pane 内工具栏/分页固定,表格 flex:1 ->  表格用 height="100%"
+// min-height:0 每一层都不能省:flex 项默认 min-height:auto,会被内容撑开,
+// 表现是"定了高但照样溢出",与没定高一样.
+// 表格[必须]用 height="100%" 不能用 max-height 百分比:EP 把 max-height 原样设到 .el-table
+// 根元素,而根元素自身 height 是 fit-content(内容高),百分比参照父级这条链就断了,解析不出来;
+// 而 height 会让 EP 给内层滚动容器 height:100%,参照的是已定高的 body-wrapper,链不断.
+//
+// [用法]<el-dialog class="dialog-tall" width="68%"> + 内容区二选一:
+//   . 多 tab:<el-tabs class="dialog-tabs-fixed">,pane 内表格 height="100%"
+//   . 无 tab 的列表:表格作为 body 直接子项(或中间包一层 .dialog-fill)并 height="100%"
+//     工具栏/摘要/分页与表格做兄弟,禁止再写 max-height:400px / calc(100vh-Npx)
+//   . 后台大弹窗标准尺寸对齐"编辑渠道分组":宽 68% + 本类定高.移动端宽度由下方 768/480/375 档
+//     全局覆盖,不必再写 :width="isMobile ? '96%' : '68%'".小表单(字段少、无表)保持 px 宽,不要套本类.
+//   . 两个类可分开用:只要"弹窗按视窗定高"不带 tabs 的,单用 dialog-tall;
+//     只有 tabs 不要整体定高的,单用 dialog-tabs-fixed(退化成跟视窗算高度,见下).
+//   . 高度按视窗,不写魔法数:曾经每个文件手调一个 calc(100vh - Npx) 减数,
+//     那个减数是头尾高度估算值,与真实布局脱钩,换字号档或增删一行说明就偏.
+//   . 不能再传 align-center / top:本类自己接管 margin 做上下对称.
+//   . body 里若有 v-if/v-loading 单根包裹,必须给包裹层加 .dialog-fill,否则 height:100% 没参照,
+//     表现就是"弹窗放大了,里面的 tab/表格还是原来那截".
+
+// 弹窗整体按视窗定高,内容区吃剩余高度;预览类可用 --dialog-tall-height 指定较紧凑的稳定高度.
+// margin 必须由本类接管,且高度按它反推 DEC_20260805_000000:EP 的 .el-dialog 是
+// margin: var(--el-dialog-margin-top, 15vh) auto 50px -- top prop 只改上边距那个变量,
+// [下边距 50px 写死在 shorthand 里].只写 height:92vh 而不管 margin 的话,
+// 总占高 = top + 92vh + 50px(配 top="4vh" 就是 96vh + 50px),必然超视窗,
+// 于是 .el-overlay-dialog(overflow:auto) 出现滚动条,弹窗底部被挤出屏幕 --
+// 正是"按视窗定高"要消除的现象,而且不报错,只在中等高度屏上才明显.
+// 故这里把上下边距统一成 --dialog-tall-gap(默认 4vh,上下对称),高度取 100vh 减去两倍它,
+// 让"边距 + 高度"恒等于视窗.调间距只改这一个变量,不要再给 dialog-tall 的弹窗传 top.
+.dialog-tall.el-dialog {
+  --dialog-tall-gap: 4vh;
+  margin: var(--dialog-tall-gap) auto !important;
+  height: var(--dialog-tall-height, calc(100vh - var(--dialog-tall-gap) * 2));
+  max-height: calc(100vh - var(--dialog-tall-gap) * 2);
+  display: flex;
+  flex-direction: column;
+  // 定高后任何一层没算准都不该让弹窗长出视窗,把关闭按钮顶出屏幕
+  overflow: hidden;
+}
+.dialog-tall.el-dialog > .el-dialog__header,
+.dialog-tall.el-dialog > .el-dialog__footer {
+  flex-shrink: 0;
+}
+.dialog-tall.el-dialog > .el-dialog__body {
+  flex: 1;
+  min-height: 0;
+  // 有内部 flex 滚动链(左 nav / 表格 height 100%)时子项撑满,body 不出现滚动条;
+  // 无内部链时(普通长表单)body 自己滚,套 dialog-tall 不必再包一层 overflow
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+// el-tabs 纵向 flex + 内容区吃剩余高度.
+// 配 .dialog-tall 时 height:100% 参照已定高的 body;单用时退化成按视窗算(见下方 :not 分支)
+.dialog-tabs-fixed {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  // 与摘要/工具栏做兄弟时吃剩余高度,不能只靠 height:100%(那是相对整个 body,会把兄弟挤出)
+  flex: 1 1 auto;
+}
+.dialog-tabs-fixed > .el-tabs__header {
+  flex-shrink: 0;
+}
+.dialog-tabs-fixed > .el-tabs__content {
+  flex: 1;
+  min-height: 0;
+  // 兜底:某个 tab 的内容不是表格,真超高时它自己滚,不撑破弹窗
+  overflow-y: auto;
+}
+// 未配 .dialog-tall 的弹窗(body 没定高,height:100% 无参照)退回按视窗算.
+// 这类多是"表单/图表 tab,只为防切 tab 跳动"而非带长表格,故给一个可覆盖的上限:
+// 上限由 --dialog-tabs-h 控制(默认 760px),矮内容弹窗在自己的 scoped 里改这一个变量即可,
+// 例如 .dialog-tabs-fixed { --dialog-tabs-h: 400px } -- 不必重写整段规则.
+// 220px = 弹窗上下边距 + header + tab 头的经验预留量,全项目只在这一处出现,不再各文件各写一份;
+// 要精确跟随内容就给弹窗加 dialog-tall(那条路不含任何魔法数)
+.el-dialog:not(.dialog-tall) .dialog-tabs-fixed > .el-tabs__content {
+  height: min(var(--dialog-tabs-h, 760px), calc(100vh - 220px));
+  flex: none;
+}
+
+// pane 纵向 flex:表格吃剩余高度,工具栏/分页/统计卡片按内容高度不参与收缩
+.dialog-tabs-fixed .el-tab-pane {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.dialog-tabs-fixed .el-tab-pane > .el-table,
+.dialog-tabs-fixed .el-tab-pane > pre {
+  flex: 1;
+  min-height: 0;
+}
+.dialog-tabs-fixed .el-tab-pane > pre {
+  overflow: auto;
+}
+.dialog-tabs-fixed .el-tab-pane > *:not(.el-table):not(pre) {
+  flex-shrink: 0;
+}
+
+// 无 tabs 的列表弹窗,以及 v-if/v-loading 单根包裹:把剩余高度再往下传到表格/tabs.
+// 本类固定纵向 flex,禁止和 flex-row / flex-wrap / md:flex-row 混用(后写的本文件会盖掉原子类方向).
+// 横向排布用 flex-1 min-h-0,不要套本类.
+.dialog-fill {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  height: 100%;
+}
+.dialog-fill > .el-table,
+.dialog-fill > .dialog-tabs-fixed,
+.dialog-fill > .dialog-fill,
+.dialog-fill > pre {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.dialog-fill > pre {
+  overflow: auto;
+}
+.dialog-fill > *:not(.el-table):not(.dialog-tabs-fixed):not(.dialog-fill):not(pre) {
+  flex-shrink: 0;
+}
+
+// body 直接子项:表格 / tabs / fill 包裹吃剩余高度,摘要/分页/工具栏不参与收缩
+.dialog-tall.el-dialog > .el-dialog__body > .el-table,
+.dialog-tall.el-dialog > .el-dialog__body > .dialog-tabs-fixed,
+.dialog-tall.el-dialog > .el-dialog__body > .dialog-fill {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+// 移动端整条 flex 链退成按内容排布,滚动交给 body(头尾固定见下方「移动端弹窗头尾固定」):
+// 窄屏浏览器的 vh 随地址栏收放抖动,定高会让弹窗高度跳变;且窄屏的主要矛盾是横向空间不是行数
+@media (max-width: 767px) {
+  .dialog-tall.el-dialog {
+    // 窄屏收窄间距: 4vh 在手机上把本就不多的垂直空间又切掉两条.
+    // 改 gap 变量而不是各处重写 margin/height -- 那两个值都是按它算的
+    --dialog-tall-gap: 8px;
+    height: var(--dialog-tall-height, auto);
+    // 上限相对 .el-overlay-dialog(fixed top/bottom:0,高度即可视区域)取 100%,不用 vh:
+    // 移动端 100vh 含地址栏/底部工具栏,底部保存按钮会被盖住;上下边距同样要减掉,否则总占高超视窗
+    max-height: calc(100% - var(--dialog-tall-gap) * 2);
+    // 保持纵向 flex + overflow:hidden:整窗滚会把关闭按钮和 footer 一起滚走,只许 body 滚
+    display: flex;
+    overflow: hidden;
+  }
+  .dialog-tall.el-dialog > .el-dialog__body {
+    display: block;
+    // 基础规则里 body 是 flex 容器(给 PC 定高链用),移动端退成 block,靠自身 overflow-y 滚
+    // (overflow 的 !important 收口见下方「移动端弹窗头尾固定」).
+    // 横向保持 hidden:表格的横滚由它自己的滚动容器处理(EP 的 scrollable-x),
+    // body 层再开横滚会出现两条水平滚动条
+  }
+  .dialog-tabs-fixed {
+    display: block;
+    height: auto;
+    flex: none;
+  }
+  // 不再给 tab 内容区单独封顶: body 已是唯一滚动层,再封顶会叠成双层纵向滚动条
+  .dialog-tabs-fixed > .el-tabs__content,
+  .el-dialog:not(.dialog-tall) .dialog-tabs-fixed > .el-tabs__content {
+    flex: none;
+    height: auto;
+    max-height: none;
+    overflow-y: visible;
+  }
+  .dialog-tabs-fixed .el-tab-pane {
+    display: block;
+  }
+  .dialog-fill {
+    display: block;
+    height: auto;
+    flex: none;
+  }
+  .dialog-tall.el-dialog > .el-dialog__body > .el-table,
+  .dialog-tall.el-dialog > .el-dialog__body > .dialog-fill {
+    flex: none;
+    height: auto;
+  }
+
+  // 表格为主体的弹窗保留完整高度链,避免百分比表高在手机上变成内容高度.
+  .dialog-tall.dialog-table-fill.el-dialog {
+    height: calc(100% - var(--dialog-tall-gap) * 2);
+  }
+  .dialog-tall.dialog-table-fill.el-dialog > .el-dialog__body {
+    display: flex;
+    overflow: hidden;
+  }
+  .dialog-tall.dialog-table-fill.el-dialog .dialog-fill {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+// ========== el-dialog 移动端兜底 ==========
+@media (max-width: 768px) {
+  .el-dialog {
+    --el-dialog-width: 95% !important;
+    width: 95% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
+
+// 移动端弹窗头尾固定、内容区域滚动(规则见 server_admin_ui/CLAUDE.md 同名条目):
+// 总占高不超过可视区域,标题+关闭按钮与 #footer 常驻,只有 body 滚.
+// 高度上限取 .el-overlay-dialog 的 100%(fixed inset:0 即可视区域,遮罩锁定时已扣掉提示条),不用 vh:
+// 移动端 100vh 含地址栏/底部工具栏,底部保存按钮会被盖住.
+// 间距变量挂在低特异性的 .el-dialog 上,375 档同特异性覆盖为 0;消费它的规则特异性高,用来压过 EP 的 margin shorthand.
+// dialog-tall 由上方移动端分支自管(同口径),fullscreen 本就占满,两者都排除
+@media (max-width: 767px) {
+  .el-dialog {
+    --admin-dialog-gap: 8px;
+  }
+  .el-dialog:not(.dialog-tall):not(.is-fullscreen) {
+    margin-top: var(--admin-dialog-gap) !important;
+    margin-bottom: var(--admin-dialog-gap) !important;
+    max-height: calc(100% - var(--admin-dialog-gap) * 2);
+    display: flex;
+    flex-direction: column;
+    // 整窗滚会把关闭按钮和 footer 一起滚走,只许 body 滚
+    overflow: hidden;
+  }
+  .el-dialog:not(.dialog-tall):not(.is-fullscreen) > .el-dialog__header,
+  .el-dialog:not(.dialog-tall):not(.is-fullscreen) > .el-dialog__footer {
+    flex-shrink: 0;
+  }
+  .el-dialog:not(.dialog-tall):not(.is-fullscreen) > .el-dialog__body {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  // 硬约束收口:滚动只许发生在 body.
+  // . 外层 .el-overlay-dialog / .el-overlay-message-box 是 EP 默认 overflow:auto,弹窗一旦因固定高度、
+  //   内部 min-height 等原因溢出,滚动就退回遮罩层,关闭按钮和 footer 跟着滚走 -- 这里关掉,溢出只能落在 body;
+  // . body 的 overflow 用 !important,压过调用方 body-class 里的 !overflow-hidden 等工具类,
+  //   否则内容被裁切、后面的字段滚不到.PC 端需要 body 不滚(内部 flex 链自滚)的弹窗只在 PC 分支写 body-class
+  .el-overlay-dialog,
+  .el-overlay-message-box {
+    overflow: hidden !important;
+  }
+  .el-dialog:not(.is-fullscreen) > .el-dialog__body {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  // align-center 的弹窗 overlay 是 flex,上下 auto 才能保持居中;上限已扣掉两倍间距
+  .el-dialog.is-align-center:not(.dialog-tall):not(.is-fullscreen) {
+    margin-top: auto !important;
+    margin-bottom: auto !important;
+  }
+  // 侧栏 nav 弹窗的移动端水平 tab 条:body 是唯一滚动层,tab 条吸附 body 顶部,切 tab 不必滚回去.
+  // 背景与弹窗同色,否则滚过的内容从 tab 条下透出
+  .dialog-mobile-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--el-dialog-bg-color, var(--admin-bg-surface));
+  }
+  // body 已是唯一滚动层,body 自身的 max-height 只会在矮内容时多留一截空白滚动区
+  .dialog-body-scroll,
+  .el-dialog.scrollbar .el-dialog__body {
+    max-height: none;
+  }
+  // 表单内定宽控件(field-w-[260px] 等)在窄屏不得超出表单项,超出会把整个 body 撑出横向滚动
+  .el-form-item__content > .el-select,
+  .el-form-item__content > .el-input,
+  .el-form-item__content > .el-input-number,
+  .el-form-item__content > .el-date-editor,
+  .el-form-item__content > .el-textarea {
+    max-width: 100%;
+  }
+  // MessageBox 同口径:外框纵向 flex 封顶,标题与按钮常驻,内容区自己滚
+  .el-message-box {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    max-height: 100%;
+    overflow: hidden;
+  }
+  .el-message-box__header,
+  .el-message-box__btns {
+    flex-shrink: 0;
+  }
+  .el-message-box__content {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 480px) {
+  .el-dialog {
+    --el-dialog-width: 98% !important;
+    width: 98% !important;
+  }
+  .el-dialog__body {
+    padding: 12px !important;
+  }
+}
+@media (max-width: 375px) {
+  // dialog-tall 的间距归零 DEC_20260805_000000:这一档要的是全屏贴边,
+  // 而 .dialog-tall.el-dialog 的特异性(0,2,0)高于下面的 .el-dialog(0,1,0),
+  // 同为 !important 时高特异性胜出 -- 不显式归零的话这一档的 margin:0 对 dialog-tall 弹窗无效,
+  // 表现是"其他弹窗全屏了,这个还留着两条边距"
+  .dialog-tall.el-dialog {
+    --dialog-tall-gap: 0px;
+  }
+  // 头尾固定/body 滚动的结构由上方 767 档提供,这一档只负责贴边全屏;
+  // 高度同样相对 .el-overlay-dialog 取 100%,不用 100vh(会被浏览器工具栏盖住底部)
+  .el-dialog {
+    --admin-dialog-gap: 0px;
+    --el-dialog-width: 100% !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+}
+
+// DEC_20260908_151602 点遮罩不关: 遮罩文案 + 晃动
+// 留空必须改 overlay 底边(fixed inset 的 padding 不缩小可视区域); MessageBox 外框 overflow:hidden,限高后内容区自己滚
+.channel-dialog-modal {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(4px);
+}
+.dialog-mask-lock,
+.channel-dialog-modal {
+  cursor: not-allowed;
+  --dialog-mask-hint-h: 2.75rem;
+}
+.dialog-mask-lock .el-overlay-dialog,
+.channel-dialog-modal .el-overlay-dialog,
+.dialog-mask-lock .el-overlay-message-box {
+  cursor: not-allowed;
+  bottom: var(--dialog-mask-hint-h);
+}
+.dialog-mask-lock:not(.el-overlay) {
+  padding-bottom: var(--dialog-mask-hint-h);
+  box-sizing: border-box;
+}
+.dialog-mask-lock .el-dialog,
+.dialog-mask-lock .el-message-box,
+.dialog-mask-lock .dialog-mask-lock-panel,
+.channel-dialog-modal .el-dialog {
+  cursor: default;
+  position: relative;
+  z-index: 1;
+}
+.dialog-mask-lock .dialog-tall.el-dialog,
+.channel-dialog-modal .dialog-tall.el-dialog {
+  height: var(--dialog-tall-height, calc(100% - var(--dialog-tall-gap) * 2));
+  max-height: calc(100% - var(--dialog-tall-gap) * 2);
+}
+.dialog-mask-lock .el-message-box {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  max-height: 100%;
+  overflow: hidden;
+}
+.dialog-mask-lock .el-message-box__header,
+.dialog-mask-lock .el-message-box__btns {
+  flex-shrink: 0;
+}
+.dialog-mask-lock .el-message-box__content {
+  min-height: 0;
+  overflow-y: auto;
+}
+.dialog-mask-lock-hint {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: var(--dialog-mask-hint-h);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: var(--admin-font-base);
+  line-height: 1.375;
+  z-index: 0;
+  transition: color 0.2s ease;
+}
+.dialog-mask-lock-hint.is-active {
+  color: rgba(255, 255, 255, 0.9);
+}
+@media (max-width: 375px) {
+  .dialog-mask-lock .el-dialog,
+  .channel-dialog-modal .el-dialog {
+    height: 100% !important;
+    max-height: 100% !important;
+  }
+}
+@keyframes dialog-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+.dialog-mask-lock.dialog-shaking .el-dialog,
+.dialog-mask-lock.dialog-shaking .el-message-box,
+.dialog-mask-lock.dialog-shaking .dialog-mask-lock-panel,
+.channel-dialog-modal.dialog-shaking .el-dialog {
+  animation: dialog-shake 0.4s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog-mask-lock.dialog-shaking .el-dialog,
+  .dialog-mask-lock.dialog-shaking .el-message-box,
+  .dialog-mask-lock.dialog-shaking .dialog-mask-lock-panel,
+  .channel-dialog-modal.dialog-shaking .el-dialog {
+    animation: none;
+  }
+}
+
+// 用户搜索首行保留操作入口,窄屏筛选区保持可用宽度。
+.table-toolbar .user-search-form {
+  flex: 1 1 0%;
+  min-width: min(100%, calc(308px * var(--admin-field-scale, 1)));
+}
+
+@media (max-width: 639px) {
+  .table-toolbar .user-search-actions { order: -1; }
+}
+
+// ========== 通用虚拟表格弹窗 & 自适应表单网格 (与 xb 同源) ==========
+.dialog-tabs-fixed .el-tab-pane > .virtual-table,
+.dialog-fill > .virtual-table,
+.dialog-tall.el-dialog > .el-dialog__body > .virtual-table {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+html[data-admin-theme] .admin-dialog-table.el-dialog {
+  --admin-dialog-gap: 4dvh;
+  height: min(88dvh, 960px);
+}
+html[data-admin-theme] .admin-dialog-table.el-dialog > .el-dialog__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+}
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+}
+.admin-form-grid > .admin-form-span-2 {
+  grid-column: 1 / -1;
+}
+@media (max-width: 639px) {
+  .admin-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-form-grid > .admin-form-span-2 {
+    grid-column: auto;
+  }
+}

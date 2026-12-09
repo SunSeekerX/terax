@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go_backend:
+    name: Go Backend (vet + test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server_go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server_go/go.mod
+          cache-dependency-path: server_go/go.sum
+      - name: Go vet
+        run: go vet ./...
+      - name: Go test (with arch_guard & regression tests)
+        run: go test -count=1 -timeout 120s ./...
+
+  web_frontend:
+    name: Web Frontend (lint + test + build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: server_admin_ui/pnpm-lock.yaml
+      - name: Install dependencies
+        working-directory: server_admin_ui
+        run: pnpm install --frozen-lockfile
+      - name: Frontend observability SDK tests
+        run: node --test packages/frontend_observability/test/*.test.mjs
+      - name: Dev tools & publish script tests
+        run: node --test server_data/dev_tools/*.test.js server_admin_ui/scripts/jenkins_publish.test.mjs
+      - name: Reference scan & frontend script tests
+        working-directory: server_admin_ui
+        run: |
+          pnpm run scan:refs
+          node --test scripts/*.test.mjs
+      - name: Production Vite build
+        working-directory: server_admin_ui
+        run: pnpm run build:prod
+
+  flutter_mobile:
+    name: Flutter Mobile (arch_guard + analyze + test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Fetch workspace dependencies
+        run: flutter pub get
+      - name: Architecture guard
+        run: dart run tool/arch_guard.dart
+      - name: Static analysis
+        run: flutter analyze --no-fatal-infos
+      - name: Unit & widget tests
+        working-directory: mobile_app/apps/terax_mobile
+        run: flutter test

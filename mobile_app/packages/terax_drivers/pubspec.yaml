@@ -1,0 +1,10 @@
+name: terax_drivers
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.6.0
+dependencies:
+  terax_kit:
+    path: ../terax_kit
+  terax_core:
+    path: ../terax_core

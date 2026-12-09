@@ -1,0 +1,108 @@
+// Zinc 主题 - 极简石墨纸感,柔和浅色侧栏 + 无眩光中性层次
+
+[data-admin-theme][data-theme='zinc'] {
+  --t-text-shadow: none;
+
+  --t-color-primary: #32353e;
+  --t-color-primary-hover: #454956;
+  --t-color-primary-light: rgba(50, 53, 62, 0.08);
+  --t-color-primary-ring: rgba(50, 53, 62, 0.24);
+  --t-color-success: #1a7f46;
+  --t-color-warning: #a4650c;
+  --t-color-danger: #c53636;
+  --t-color-info: #5b5e6b;
+
+  --t-bg-page: #e2e3e7;
+  --t-bg-surface: #f2f2f4;
+  --t-bg-surface-alt: #e8e9ed;
+  --t-bg-overlay: rgba(18, 19, 24, 0.48);
+  --t-bg-hover: rgba(28, 29, 34, 0.045);
+  --t-bg-active: rgba(28, 29, 34, 0.085);
+
+  --t-text-primary: #1c1d22;
+  --t-text-secondary: #464852;
+  --t-text-muted: #626572;
+  --t-text-disabled: #a5a8b3;
+
+  --t-border: #c9cbd3;
+  --t-border-light: #dadce2;
+
+  --t-shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+  --t-shadow: 0 1px 3px rgba(24, 24, 27, 0.06);
+  --t-shadow-md: 0 4px 8px -2px rgba(24, 24, 27, 0.08);
+  --t-shadow-lg: 0 10px 20px -4px rgba(24, 24, 27, 0.11);
+
+  --t-table-header-bg: #e6e7ec;
+  --t-table-header-text: #343640;
+  --t-table-stripe-bg: #ececf0;
+
+  --t-auth-gradient: linear-gradient(135deg, #dcdde2, #e8e9ed, #d4d6dc);
+
+  --t-scrollbar-track: transparent;
+  --t-scrollbar-thumb: #b4b6c0;
+  --t-scrollbar-thumb-hover: #9093a0;
+
+  // 哑光浅灰侧边栏 - 保留 shadcn 极简辨识度,去纯白刺眼感
+  --t-sidebar-bg: #e8e9ed;
+  --t-sidebar-bg-sub: #dfe1e6;
+  --t-sidebar-bg-hover: #dcdde3;
+  --t-sidebar-bg-active: rgba(50, 53, 62, 0.11);
+  --t-sidebar-text: #363842;
+  --t-sidebar-text-active: #15161b;
+  --t-sidebar-logo-bg: #e8e9ed;
+  --t-sidebar-logo-text: #1c1d22;
+  --t-sidebar-border: #c9cbd3;
+  --t-sidebar-shadow: none;
+}
+
+[data-admin-theme][data-theme='zinc'].dark {
+  --t-color-primary: #828ca0;
+  --t-color-primary-hover: #9aa4b8;
+  --t-color-primary-light: rgba(130, 140, 160, 0.16);
+  --t-color-primary-ring: rgba(130, 140, 160, 0.32);
+  --t-color-success: #2ca868;
+  --t-color-warning: #c98e20;
+  --t-color-danger: #e05e5e;
+  --t-color-info: #8a8f9e;
+
+  --t-bg-page: #14151a;
+  --t-bg-surface: #1e2026;
+  --t-bg-surface-alt: #292c34;
+  --t-bg-overlay: rgba(0, 0, 0, 0.65);
+  --t-bg-hover: rgba(255, 255, 255, 0.055);
+  --t-bg-active: rgba(255, 255, 255, 0.1);
+
+  --t-text-primary: #e3e4e8;
+  --t-text-secondary: #a9acb8;
+  --t-text-muted: #878b99;
+  --t-text-disabled: #515562;
+
+  --t-border: #3c404d;
+  --t-border-light: #2d303b;
+
+  --t-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.22);
+  --t-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  --t-shadow-md: 0 4px 10px rgba(0, 0, 0, 0.36);
+  --t-shadow-lg: 0 10px 22px rgba(0, 0, 0, 0.44);
+
+  --t-table-header-bg: #272a32;
+  --t-table-header-text: #cfd2dc;
+  --t-table-stripe-bg: #23252c;
+
+  --t-auth-gradient: linear-gradient(135deg, #14151a, #1e2026, #14151a);
+
+  --t-scrollbar-track: transparent;
+  --t-scrollbar-thumb: #585c6b;
+  --t-scrollbar-thumb-hover: #767b8d;
+
+  --t-sidebar-bg: #16171c;
+  --t-sidebar-bg-sub: #101116;
+  --t-sidebar-bg-hover: #252830;
+  --t-sidebar-bg-active: rgba(130, 140, 160, 0.18);
+  --t-sidebar-text: #b5b8c4;
+  --t-sidebar-text-active: #f0f1f5;
+  --t-sidebar-logo-bg: #16171c;
+  --t-sidebar-logo-text: #e3e4e8;
+  --t-sidebar-border: #2d303b;
+  --t-sidebar-shadow: none;
+}

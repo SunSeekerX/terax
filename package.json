@@ -1,0 +1,21 @@
+{
+  "name": "terax",
+  "private": true,
+  "version": "1.0.0",
+  "description": "TeraX 仓库根本地开发命令（Windows 原生 Node/pnpm/Go 与 Docker；根不装依赖）",
+  "scripts": {
+    "gs": "git add -A && (git diff --cached --quiet || git commit -m \"1\") && git pull --ff-only && git push origin && git push origin2",
+    "up": "node server_data/dev_tools/run_docker.js \"docker compose -f server_data/dev_tools/dev_env.compose.yml up -d mysql redis clickhouse\"",
+    "down": "node server_data/dev_tools/run_docker.js \"docker compose -f server_data/dev_tools/dev_env.compose.yml down\"",
+    "rebuild": "node server_data/dev_tools/run_docker.js \"node server_data/dev_tools/dev_env.mjs rebuild\"",
+    "dev:go": "cd server_go && air -- --dev-log",
+    "dev:web": "cd server_admin_ui && pnpm dev",
+    "dev:mobile": "node server_data/dev_tools/run_ldplayer_dev.js",
+    "dev:ldplayer": "node server_data/dev_tools/run_ldplayer_dev.js",
+    "check:mobile": "node server_data/dev_tools/run_ldplayer_dev.js --check",
+    "build:mobile:apk": "node server_data/dev_tools/build_mobile_apk.js",
+    "release:mobile": "node server_data/dev_tools/release_mobile_apk.js",
+    "build:web": "cd server_admin_ui && pnpm build:prod",
+    "test:go": "cd server_go && go vet ./... && go test -count=1 ./..."
+  }
+}

@@ -1,0 +1,188 @@
+// TeraX 管理前端 CI & 发布流水线
+// - 仅手动点击「立即构建」(UserIdCause) 且位于受保护分支（main 或 v* 标签）时允许生产部署；非手动触发仅验证并缓存同提交产物
+// - VITE_MOBILE_RELEASE_BASE_URL 纳入验证缓存盐值（CI_CACHE_SALT），修改发布源会自动失效旧缓存
+// - 发布脚本始终直接执行受保护分支检出的源码，不执行缓存目录内的脚本；known_hosts 必须由 Jenkins Secret File 注入
+import groovy.json.JsonSlurperClassic
+
+pipeline {
+    agent any
+
+    tools {
+        nodejs 'v26'
+    }
+
+    options {
+        disableConcurrentBuilds()
+        timestamps()
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '20', artifactNumToKeepStr: '10'))
+    }
+
+    environment {
+        TZ = 'Asia/Shanghai'
+    }
+
+    stages {
+        stage('确定本次提交与配置盐值') {
+            steps {
+                script {
+                    env.SOURCE_COMMIT = sh(returnStdout: true, script: 'git rev-parse HEAD').trim()
+                    if (!(env.SOURCE_COMMIT ==~ /[a-f0-9]{40}/)) error('无效的 Git 提交 SHA')
+                    env.DEPLOY_REQUESTED = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause').isEmpty() ? 'false' : 'true'
+                    if (env.DEPLOY_REQUESTED == 'true') {
+                        def branchRef = (env.BRANCH_NAME ?: env.GIT_BRANCH ?: '').trim()
+                        def allowedBranch = (!branchRef) || (branchRef ==~ /^(?:origin\/|refs\/heads\/)?main$/) || (branchRef ==~ /^(?:refs\/tags\/)?v[0-9]+\.[0-9]+.*$/)
+                        if (!allowedBranch && env.ALLOW_NON_MAIN_DEPLOY != 'true') {
+                            error("拒绝从非受保护分支 (${branchRef}) 执行生产发布；如需灰度测试请显式设置 ALLOW_NON_MAIN_DEPLOY=true")
+                        }
+                    }
+
+                    def targetJson = ''
+                    configFileProvider([configFile(fileId: 'deploy_targets_json', variable: 'DEPLOY_TARGETS_FILE')]) {
+                        withEnv(['TARGET_PROJECT=terax_admin_ui']) {
+                            targetJson = sh(returnStdout: true, script: '''node -e '
+                                const fs = require("node:fs");
+                                const crypto = require("node:crypto");
+                                const cfg = JSON.parse(fs.readFileSync(process.env.DEPLOY_TARGETS_FILE, "utf8"));
+                                const proj = (cfg.projects || {})[process.env.TARGET_PROJECT] || {};
+                                const srv = (cfg.servers || {})[proj.server] || {};
+                                const mobileBase = String(proj.mobile_release_base_url || "").trim();
+                                if (mobileBase && !/^(?:https:\/\/[A-Za-z0-9._:/-]+|\/[A-Za-z0-9._/-]+)$/.test(mobileBase)) {
+                                    throw new Error("非法的 mobile_release_base_url（仅允许 https:// 或站内 / 路径）: " + mobileBase);
+                                }
+                                const salt = crypto.createHash("sha256").update("mobile_base=" + mobileBase).digest("hex").slice(0, 16);
+                                process.stdout.write(JSON.stringify({
+                                    host: String(srv.host || "").trim(),
+                                    port: String(srv.port ?? "").trim(),
+                                    dir: String(proj.deploy_dir || "").trim(),
+                                    credId: String(srv.cred_id || "").trim(),
+                                    knownHostsCredId: String(srv.known_hosts_cred_id || "").trim(),
+                                    mobileReleaseBase: mobileBase,
+                                    cacheSalt: salt,
+                                }));
+                            ' ''').trim()
+                        }
+                    }
+                    def target = new JsonSlurperClassic().parseText(targetJson)
+                    env.RESOLVED_MOBILE_RELEASE_BASE = target.mobileReleaseBase ?: ''
+                    env.CI_CACHE_SALT = target.cacheSalt ?: ''
+                    env.TARGET_JSON_CACHE = targetJson
+                    env.CACHE_HIT = 'false'
+                    sh 'rm -rf ci_artifacts release_input'
+                    currentBuild.displayName = "#${env.BUILD_NUMBER} ${env.DEPLOY_REQUESTED == 'true' ? '发布' : '验证'} ${env.SOURCE_COMMIT.take(8)}"
+                }
+            }
+        }
+
+        stage('检查同提交验证缓存') {
+            steps {
+                script {
+                    // 生产发布强制基于受保护分支当前检出源码全新构建，绝不复用共享工作区缓存（防跨分支缓存投毒）
+                    if (env.DEPLOY_REQUESTED == 'true') {
+                        echo '生产发布模式：强制执行全新前端构建与校验，不复用 .ci_verified 缓存。'
+                        return
+                    }
+                    def hitBuild = sh(
+                        returnStdout: true,
+                        script: 'node server_data/dev_tools/ci_artifact.mjs cache-hit server_admin_ui .ci_verified "$JOB_NAME" "$SOURCE_COMMIT" 2>/dev/null || true'
+                    ).trim()
+                    if (hitBuild ==~ /[1-9][0-9]*/) {
+                        env.CACHE_HIT = 'true'
+                        env.VERIFIED_BUILD = hitBuild
+                        echo "命中同提交已验证缓存 (#${hitBuild})，跳过重新构建。"
+                    }
+                }
+            }
+        }
+
+        stage('构建与封存前端产物') {
+            when { expression { env.CACHE_HIT != 'true' } }
+            steps {
+                script {
+                    def buildEnv = env.RESOLVED_MOBILE_RELEASE_BASE ? ["VITE_MOBILE_RELEASE_BASE_URL=${env.RESOLVED_MOBILE_RELEASE_BASE}"] : []
+                    withEnv(buildEnv) {
+                        sh 'bash server_data/dev_tools/ci_build.sh server_admin_ui'
+                        sh 'bash server_data/dev_tools/ci_package.sh server_admin_ui'
+                    }
+                    sh 'node server_data/dev_tools/ci_artifact.mjs cache-save server_admin_ui ci_artifacts "$JOB_NAME" "$BUILD_NUMBER" .ci_verified "$SOURCE_COMMIT"'
+                    env.VERIFIED_BUILD = env.BUILD_NUMBER
+                }
+            }
+        }
+
+        stage('归档已验证制品') {
+            steps {
+                script {
+                    if (env.CACHE_HIT == 'true') {
+                        env.VERIFIED_BUILD = sh(
+                            returnStdout: true,
+                            script: 'node server_data/dev_tools/ci_artifact.mjs cache-restore server_admin_ui .ci_verified "$JOB_NAME" "$SOURCE_COMMIT"'
+                        ).trim()
+                    }
+                    archiveArtifacts artifacts: 'ci_artifacts/ci_manifest.json,ci_artifacts/release.tar.gz,ci_artifacts/SHA256SUMS', fingerprint: true
+                    currentBuild.description = "${env.SOURCE_COMMIT.take(12)} | 产物 #${env.VERIFIED_BUILD} | ${env.DEPLOY_REQUESTED == 'true' ? '手动发布' : '仅验证'}"
+                }
+            }
+        }
+
+        stage('人工发布已验证制品') {
+            when { expression { env.DEPLOY_REQUESTED == 'true' } }
+            steps {
+                script {
+                    sh 'rm -rf release_input'
+                    // 始终从经 SHA256SUMS 完整校验且经过 Tar-Slip 安全检查的归档解包，绝不复用未哈希临时目录
+                    sh 'node server_data/dev_tools/ci_artifact.mjs extract server_admin_ui ci_artifacts "$JOB_NAME" "$VERIFIED_BUILD" release_input "$SOURCE_COMMIT"'
+
+                    def target = new JsonSlurperClassic().parseText(env.TARGET_JSON_CACHE)
+                    def sshHost = (target.host ?: '').trim()
+                    def sshPort = (target.port ?: '').trim()
+                    def deployDir = (target.dir ?: '').trim()
+                    def credId = (target.credId ?: '').trim()
+                    def knownHostsCredId = (target.knownHostsCredId ?: '').trim()
+
+                    def missing = []
+                    if (!(sshHost ==~ /^[A-Za-z0-9._:-]+$/)) missing << 'valid host (projects.terax_admin_ui)'
+                    if (!(sshPort ==~ /^[1-9][0-9]{0,4}$/) || sshPort.toInteger() > 65535) missing << 'valid port'
+                    if (!deployDir) missing << 'deploy_dir'
+                    if (!credId) missing << 'cred_id'
+                    if (!knownHostsCredId) missing << 'known_hosts_cred_id (Secret File)'
+                    if (!missing.isEmpty()) {
+                        error("TeraX 前端生产部署目标配置不完整或非法，缺少: ${missing.join(', ')}")
+                    }
+
+                    def creds = [
+                        usernamePassword(credentialsId: credId, usernameVariable: 'SSH_USER', passwordVariable: 'SSHPASS'),
+                        file(credentialsId: knownHostsCredId, variable: 'SSH_KNOWN_HOSTS_FILE'),
+                    ]
+
+                    retry(2) {
+                        timeout(time: 10, unit: 'MINUTES') {
+                            withEnv([
+                                "SSH_HOST=${sshHost}",
+                                "SSH_PORT=${sshPort}",
+                                "DEPLOY_DIR=${deployDir}",
+                                "RELEASE_INPUT_DIR=${env.WORKSPACE}/release_input",
+                            ]) {
+                                withCredentials(creds) {
+                                    // 执行受保护分支检出的可信部署脚本，仅从 release_input 读取已验证的前端产物包
+                                    sh 'set +x; bash server_admin_ui/scripts/jenkins_deploy.sh'
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'rm -rf release_input ci_artifacts'
+        }
+        success {
+            echo env.DEPLOY_REQUESTED == 'true'
+                ? "TeraX 管理前端发布成功 (${env.SOURCE_COMMIT?.take(8) ?: 'HEAD'})。"
+                : "TeraX 管理前端验证构建完成 (${env.SOURCE_COMMIT?.take(8) ?: 'HEAD'})，未部署。"
+        }
+    }
+}

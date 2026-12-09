@@ -1,0 +1,30 @@
+name: terax_mobile
+version: 1.0.0+1
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.6.0
+dependencies:
+  flutter:
+    sdk: flutter
+  terax_core:
+    path: ../../packages/terax_core
+  feature_catalog:
+    path: ../../packages/features/catalog
+  feature_compare:
+    path: ../../packages/features/compare
+  feature_ai_lab:
+    path: ../../packages/features/ai_lab
+  feature_gaming:
+    path: ../../packages/features/gaming
+  feature_pc_builder:
+    path: ../../packages/features/pc_builder
+  feature_verify_kit:
+    path: ../../packages/features/verify_kit
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  http: ^1.2.2
+  shared_preferences: ^2.5.3
+flutter:
+  uses-material-design: true

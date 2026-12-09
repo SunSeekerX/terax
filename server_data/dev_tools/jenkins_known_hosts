@@ -1,0 +1,4 @@
+# TeraX 生产/预发主机 SSH 指纹说明模板（本文件被 Git 追踪，严禁向此文件追加真实服务器 IP/指纹）
+# 生产发布请在 Jenkins 凭据中心创建 Secret File（在 deploy_targets_json 中以 known_hosts_cred_id 引用）；
+# 本地手工调试如需 known_hosts 文件，请写入已被 .gitignore 忽略的 jenkins_known_hosts.local：
+#   ssh-keyscan -p <SSH_PORT> <SSH_HOST> >> server_data/dev_tools/jenkins_known_hosts.local

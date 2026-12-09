@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="renderer" content="webkit" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <!-- 站名一律用 %VITE_SITE_NAME% 占位, 禁止写死字面量: Vite 的 htmlEnvHook 对整份 HTML 全文替换(不限 title),
+         而首屏这份元信息在 JS 执行前就已发给爬虫与社交卡片抓取器 —— 运行时的 src/client/seo.ts 补不回来 -->
+    <meta name="description" content="%VITE_SITE_NAME% - 全品类硬件参数图谱、魔改血统与 AI/游戏/装机算力引擎。" />
+    <meta name="keywords" content="GPU, CPU, SoC, AI算力, 显卡天梯, 魔改显卡, 装机兼容, SN验卡, %VITE_SITE_NAME%" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="%VITE_SITE_NAME%" />
+    <meta property="og:title" content="%VITE_SITE_NAME% - 全品类硬件与算力图谱" />
+    <meta property="og:description" content="全品类硬件参数图谱、魔改血统库、多卡 LLM/视频算力模拟与装机兼容校验。" />
+    <meta property="og:url" content="%VITE_SITE_URL%" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="%VITE_SITE_NAME% - 全品类硬件与算力图谱" />
+    <meta name="twitter:description" content="全品类硬件参数图谱、魔改血统库、多卡 LLM/视频算力模拟与装机兼容校验。" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>TeraX — 全品类硬件参数图谱与 AI 算力实验室</title>
+    <script type="module" src="/src/polyfills.js"></script>
+    <style>
+      html, body, #app { height: 100%; margin: 0; padding: 0; }
+      body { background: #0a0a0f; }
+      /* loader 在 #app 外: 全局 CSS 晚到时不冲色, mount 后整层淡出再卸 */
+      #loader-wrapper {
+        position: fixed; inset: 0; z-index: 999999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(ellipse at center, #12121a 0%, #0a0a0f 70%) !important;
+        font-family: system-ui, -apple-system, sans-serif; overflow: hidden;
+        opacity: 1;
+        transition: opacity 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+        pointer-events: none;
+      }
+      #loader-wrapper.ld-out { opacity: 0; }
+      #loader-wrapper .ld-stage { position: relative; width: 140px; height: 140px; }
+      #loader-wrapper .ld-glow {
+        position: absolute; inset: 18px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(0, 212, 255, 0.28) 0%, transparent 70%);
+        animation: ld-pulse 1.6s ease-in-out infinite;
+      }
+      #loader-wrapper .ld-ring {
+        position: absolute; inset: 0; border-radius: 50%;
+        border-style: solid !important;
+        border-width: 2px !important;
+        border-color: transparent !important;
+        animation: ld-spin 1.1s linear infinite;
+        box-sizing: border-box !important;
+      }
+      /* 颜色 !important: 挡住 Uno/EP 全局 border-color 预检, 否则消失前一瞬间会变白 */
+      #loader-wrapper .ld-ring-a {
+        border-top-color: #00d4ff !important;
+        border-left-color: rgba(0, 212, 255, 0.35) !important;
+        box-shadow: 0 0 12px rgba(0, 212, 255, 0.45);
+      }
+      #loader-wrapper .ld-ring-b {
+        inset: 12px;
+        border-right-color: #ff00aa !important;
+        border-bottom-color: rgba(255, 0, 170, 0.35) !important;
+        animation-duration: 1.7s; animation-direction: reverse;
+        box-shadow: 0 0 12px rgba(255, 0, 170, 0.4);
+      }
+      #loader-wrapper .ld-ring-c {
+        inset: 24px;
+        border-bottom-color: #00ff88 !important;
+        border-left-color: rgba(0, 255, 136, 0.3) !important;
+        animation-duration: 2.3s;
+        box-shadow: 0 0 10px rgba(0, 255, 136, 0.35);
+      }
+      #loader-wrapper .ld-orbit {
+        position: absolute; inset: 0;
+        animation: ld-spin 2.8s linear infinite;
+      }
+      #loader-wrapper .ld-dot {
+        position: absolute; top: 50%; left: 50%;
+        width: 8px; height: 8px; margin: -4px 0 0 -4px;
+        border-radius: 50%;
+        transform-origin: 0 0;
+      }
+      #loader-wrapper .ld-dot-1 {
+        background: #00d4ff !important;
+        box-shadow: 0 0 10px #00d4ff, 0 0 18px rgba(0, 212, 255, 0.6);
+        transform: rotate(0deg) translateX(62px);
+      }
+      #loader-wrapper .ld-dot-2 {
+        background: #ff00aa !important;
+        box-shadow: 0 0 10px #ff00aa, 0 0 18px rgba(255, 0, 170, 0.6);
+        transform: rotate(120deg) translateX(62px);
+      }
+      #loader-wrapper .ld-dot-3 {
+        background: #00ff88 !important;
+        box-shadow: 0 0 10px #00ff88, 0 0 18px rgba(0, 255, 136, 0.6);
+        transform: rotate(240deg) translateX(62px);
+      }
+      #loader-wrapper .ld-logo {
+        position: absolute; inset: 40px; width: 60px; height: 60px;
+        border-radius: 50%; object-fit: cover;
+        animation: ld-breathe 1.6s ease-in-out infinite;
+        box-shadow: 0 0 24px rgba(0, 212, 255, 0.25);
+      }
+      #loader-wrapper .ld-text {
+        margin-top: 28px; display: flex; gap: 2px;
+        font-size: 12px; letter-spacing: 2px; font-weight: 500;
+        color: rgba(255, 255, 255, 0.88) !important;
+        text-shadow: 0 0 12px rgba(0, 212, 255, 0.55);
+      }
+      #loader-wrapper .ld-text span {
+        display: inline-block;
+        will-change: transform;
+        color: inherit !important;
+        animation: ld-wave 1.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      }
+      #loader-wrapper .ld-text span:nth-child(1) { animation-delay: 0s; }
+      #loader-wrapper .ld-text span:nth-child(2) { animation-delay: 0.1s; }
+      #loader-wrapper .ld-text span:nth-child(3) { animation-delay: 0.2s; }
+      #loader-wrapper .ld-text span:nth-child(4) { animation-delay: 0.3s; }
+      #loader-wrapper .ld-text span:nth-child(5) { animation-delay: 0.4s; }
+      #loader-wrapper .ld-text span:nth-child(6) { animation-delay: 0.5s; }
+      #loader-wrapper .ld-text span:nth-child(7) { animation-delay: 0.6s; }
+      @keyframes ld-spin { to { transform: rotate(360deg); } }
+      @keyframes ld-pulse {
+        0%, 100% { transform: scale(0.85); opacity: 0.45; }
+        50% { transform: scale(1.15); opacity: 1; }
+      }
+      @keyframes ld-breathe {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.06); }
+      }
+      @keyframes ld-wave {
+        0%, 100% { transform: translate3d(0, 0, 0); }
+        50% { transform: translate3d(0, -6px, 0); }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="loader-wrapper">
+      <div class="ld-stage">
+        <div class="ld-glow"></div>
+        <div class="ld-ring ld-ring-a"></div>
+        <div class="ld-ring ld-ring-b"></div>
+        <div class="ld-ring ld-ring-c"></div>
+        <div class="ld-orbit">
+          <span class="ld-dot ld-dot-1"></span>
+          <span class="ld-dot ld-dot-2"></span>
+          <span class="ld-dot ld-dot-3"></span>
+        </div>
+        <img src="/logo.webp" class="ld-logo" alt="" />
+      </div>
+      <p class="ld-text" aria-label="LOADING"><span>L</span><span>O</span><span>A</span><span>D</span><span>I</span><span>N</span><span>G</span></p>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/src/client/main.js"></script>
+  </body>
+</html>

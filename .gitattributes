@@ -1,0 +1,21 @@
+# Enforce consistent LF line endings across Windows/WSL/Linux for source code and shell scripts
+* text=auto eol=lf
+
+# Windows-only batch / RC scripts keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.rc text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zst binary
+*.gz binary
+*.zip binary
+*.apk binary

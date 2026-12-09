@@ -1,0 +1,14 @@
+name: feature_ai_lab
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.6.0
+dependencies:
+  flutter:
+    sdk: flutter
+  terax_kit:
+    path: ../../terax_kit
+  terax_core:
+    path: ../../terax_core
+  terax_drivers:
+    path: ../../terax_drivers

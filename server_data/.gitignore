@@ -1,0 +1,7 @@
+# 运行时产物与本地临时数据，不提交
+shared/error_dumps/
+shared/logs/
+shared/uploads/
+shared/snapshots/*.json.zst
+prod_dump/
+captures/

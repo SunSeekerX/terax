@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g transform="translate(0, -2)">
+    <path d="M46.5 21 L28.5 52 M32 58.3 L68 58.3 M71.5 52 L53.5 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" />
+    <g><circle cx="50" cy="15" r="1.8" fill="currentColor" /><circle cx="50" cy="15" r="3.8" stroke="currentColor" stroke-width="0.8" opacity="0.8" /></g>
+    <g><circle cx="25" cy="58.3" r="1.8" fill="currentColor" /><circle cx="25" cy="58.3" r="3.8" stroke="currentColor" stroke-width="0.8" opacity="0.8" /></g>
+    <g><circle cx="75" cy="58.3" r="1.8" fill="currentColor" /><circle cx="75" cy="58.3" r="3.8" stroke="currentColor" stroke-width="0.8" opacity="0.8" /></g>
+    <circle cx="50" cy="38" r="1.5" fill="currentColor" opacity="0.6" />
+    <line x1="50" y1="15" x2="50" y2="38" stroke="currentColor" stroke-width="0.5" opacity="0.4" />
+    <line x1="25" y1="58.3" x2="50" y2="38" stroke="currentColor" stroke-width="0.5" opacity="0.4" />
+    <line x1="75" y1="58.3" x2="50" y2="38" stroke="currentColor" stroke-width="0.5" opacity="0.4" />
+  </g>
+  <text x="50" y="85" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="bold" letter-spacing="6" fill="currentColor" style="text-transform: uppercase;">TeraX</text>
+</svg>

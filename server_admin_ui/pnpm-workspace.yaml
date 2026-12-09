@@ -1,0 +1,17 @@
+# Supply-chain hardened pnpm workspace config:
+# - Never enable dangerouslyAllowAllBuilds or disable blockExoticSubdeps.
+# - Only allow build scripts for explicitly audited native toolchain packages.
+onlyBuiltDependencies:
+  - esbuild
+  - '@parcel/watcher'
+  - vue-demi
+
+overrides:
+  dompurify: 3.5.0
+  source-map-js@<1.2.2: 1.2.2
+  decode-uri-component@<0.5.1: 0.5.1
+
+packageExtensions:
+  vite-plugin-svg-icons:
+    dependencies:
+      fast-glob: ^3.3.3

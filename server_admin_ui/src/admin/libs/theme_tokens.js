@@ -1,0 +1,121 @@
+import { beginThemeChange } from '@/shared/libs/theme_transition.js'
+
+// '#rrggbb' / 'rrggbb' -> [r, g, b];非 6 位 hex 返回 null,由调用方决定兜底
+const hexToRgb = (hex) => {
+  const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
+  return match ? [parseInt(match[1], 16), parseInt(match[2], 16), parseInt(match[3], 16)] : null
+}
+
+const rgbToHex = (r, g, b) => `#${[r, g, b].map((channel) => channel.toString(16).padStart(2, '0')).join('')}`
+
+// 按 level(0-1) 向目标色混合; 目标为 #ffffff/#000000 时与原亮/暗混色公式完全等价
+const mixColor = (color, targetHex, level) => {
+  const rgb = hexToRgb(color)
+  const target = hexToRgb(targetHex)
+  return rgbToHex(...rgb.map((channel, index) => Math.floor((target[index] - channel) * level + channel)))
+}
+
+// 主题预设 - 每套主题的品牌色与色阶混合基底
+export const THEME_PRESETS = {
+  slate: {
+    label: 'Slate',
+    light: { primary: '#585ce5', success: '#1b8a4b', warning: '#b36b09', danger: '#cf3d3d', info: '#5d6c7e' },
+    dark: { primary: '#818cf8', success: '#4ade80', warning: '#fbbf24', danger: '#f87171', info: '#94a3b8' },
+    surface: { light: '#f6f7f9', dark: '#1e293b' },
+    preview: { sidebar: '#1e293b', page: '#e7ecf2', accent: '#585ce5' },
+  },
+  azure: {
+    label: 'Azure',
+    light: { primary: '#235ec4', success: '#1a7f4b', warning: '#a66308', danger: '#c63636', info: '#566b82' },
+    dark: { primary: '#4a8df2', success: '#2ba669', warning: '#c98a1e', danger: '#df5c5c', info: '#8197af' },
+    surface: { light: '#eff4f9', dark: '#172232' },
+    preview: { sidebar: '#1b2d43', page: '#dfe7f0', accent: '#235ec4' },
+  },
+  zinc: {
+    label: 'Zinc',
+    light: { primary: '#32353e', success: '#1a7f46', warning: '#a4650c', danger: '#c53636', info: '#5b5e6b' },
+    dark: { primary: '#828ca0', success: '#2ca868', warning: '#c98e20', danger: '#e05e5e', info: '#8a8f9e' },
+    surface: { light: '#f2f2f4', dark: '#1e2026' },
+    preview: { sidebar: '#e8e9ed', page: '#e2e3e7', accent: '#32353e' },
+  },
+  emerald: {
+    label: 'Emerald',
+    light: { primary: '#167554', success: '#1a7f4b', warning: '#a5650c', danger: '#c53a3a', info: '#566d62' },
+    dark: { primary: '#249c71', success: '#2ca868', warning: '#c98c20', danger: '#df5c5c', info: '#7f988c' },
+    surface: { light: '#eef4f0', dark: '#17231e' },
+    preview: { sidebar: '#192d24', page: '#dde7e1', accent: '#167554' },
+  },
+  classic: {
+    label: 'Classic',
+    light: { primary: '#1f64ba', success: '#227c40', warning: '#a5630b', danger: '#c73a3a', info: '#5d6774' },
+    dark: { primary: '#4b90ef', success: '#30a65a', warning: '#c98a1e', danger: '#e05d5d', info: '#8690a0' },
+    surface: { light: '#f2f4f7', dark: '#1d222b' },
+    preview: { sidebar: '#283647', page: '#e1e5ec', accent: '#1f64ba' },
+  },
+  muted: {
+    label: 'Muted',
+    light: { primary: '#675e56', success: '#307650', warning: '#9e6514', danger: '#b4423d', info: '#69635d' },
+    dark: { primary: '#978c80', success: '#3ca16b', warning: '#c48d2b', danger: '#d86661', info: '#908981' },
+    surface: { light: '#f3f0ea', dark: '#221f1d' },
+    preview: { sidebar: '#282522', page: '#e5e1db', accent: '#675e56' },
+  },
+  macos: {
+    label: 'macOS',
+    light: { primary: '#0b63ce', success: '#1d8042', warning: '#a66208', danger: '#c9342b', info: '#5d636e' },
+    dark: { primary: '#4692f5', success: '#2ca95d', warning: '#cf891c', danger: '#e45c53', info: '#888e9c' },
+    surface: { light: '#f1f3f7', dark: '#1f2127' },
+    preview: { sidebar: '#e6e9ef', page: '#e1e4ea', accent: '#0b63ce' },
+  },
+  liquid_glass: {
+    label: 'Liquid Glass',
+    light: { primary: '#0e62c7', success: '#1c8044', warning: '#a66208', danger: '#c8352d', info: '#58677a' },
+    dark: { primary: '#4792f5', success: '#2ca95e', warning: '#cf8a1d', danger: '#e55c53', info: '#8598b1' },
+    surface: { light: '#eef2f7', dark: '#182332' },
+    preview: { sidebar: '#e5ebf3', page: '#dce4ee', accent: '#0e62c7' },
+  },
+  smartisan: {
+    label: 'Smartisan',
+    light: { primary: '#C0392B', success: '#27AE60', warning: '#F39C12', danger: '#E74C3C', info: '#95A5A6' },
+    dark: { primary: '#E74C3C', success: '#2ECC71', warning: '#F1C40F', danger: '#E74C3C', info: '#95A5A6' },
+    preview: { sidebar: '#2C2016', page: '#E8E0D8', accent: '#C0392B' },
+  },
+}
+
+// 为一种语义色生成 EP 完整色阶(基色 + 9 级 light + 9 级 dark)
+const applyColorScale = (name, hex, isDark, mixBase) => {
+  const el = document.documentElement.style
+  const lightTarget = mixBase || (isDark ? '#000000' : '#ffffff')
+  el.setProperty(`--el-color-${name}`, hex)
+  for (let i = 1; i <= 9; i++) {
+    el.setProperty(`--el-color-${name}-light-${i}`, mixColor(hex, lightTarget, i / 10))
+  }
+  for (let i = 1; i <= 9; i++) {
+    el.setProperty(`--el-color-${name}-dark-${i}`, mixColor(hex, '#000000', i / 10))
+  }
+}
+
+// 应用主题
+export const applyTheme = (themeName, isDark) => {
+  const preset = THEME_PRESETS[themeName]
+  if (!preset) return
+
+  beginThemeChange()
+
+  // 1. 设置 data-theme 属性(slate 是默认值,不需要属性)
+  if (themeName === 'slate') {
+    document.documentElement.removeAttribute('data-theme')
+  } else {
+    document.documentElement.setAttribute('data-theme', themeName)
+  }
+
+  // 2. 获取当前明暗模式的色值与混色基底
+  const colors = isDark ? preset.dark : preset.light
+  const mixBase = preset.surface ? (isDark ? preset.surface.dark : preset.surface.light) : null
+
+  // 3. 设置各语义色完整色阶
+  applyColorScale('primary', colors.primary, isDark, mixBase)
+  applyColorScale('success', colors.success, isDark, mixBase)
+  applyColorScale('warning', colors.warning, isDark, mixBase)
+  applyColorScale('danger', colors.danger, isDark, mixBase)
+  applyColorScale('info', colors.info, isDark, mixBase)
+}

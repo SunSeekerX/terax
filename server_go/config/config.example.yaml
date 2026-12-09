@@ -1,0 +1,77 @@
+app:
+  env: production
+  # 生产默认仅绑定本机回环地址，由 Nginx/Caddy 反代转发，防止绕过反代直打后端端口
+  host: 127.0.0.1
+  port: 9811
+  api_prefix: /api
+  biz_timezone: "Asia/Shanghai"
+  is_demo_env: false
+  is_open_doc: false
+  # 生产必须通过私有配置或 APP_JWT_SECRET 设置至少 32 字节的随机密钥；空值拒绝启动。
+  jwt_secret: ""
+  token_period: 2592000
+  disable_cron: false
+  upload_path: "/data/terax/shared/uploads"
+  enable_server_timing: false
+  mon_diag_public_enabled: false
+  # 可信代理 CIDR 白名单（默认仅信任 127.0.0.0/8 与 ::1/128）；仅当源站前面确有 Cloudflare 且防火墙已锁回源时再设 true
+  trusted_proxies:
+    - "127.0.0.0/8"
+    - "::1/128"
+  trust_cloudflare_proxies: false
+  # 跨域白名单（同源 Nginx 部署保持空列表即可；跨子域调用时显式列举 https:// 域名）
+  cors_allowed_origins: []
+
+db:
+  compress: false
+  host: 127.0.0.1
+  port: 33406
+  database: terax_prod
+  user: terax
+  password: "CHANGE_ME"
+  max_idle_conns: 20
+  max_open_conns: 100
+  log_mode: false
+
+redis:
+  host: 127.0.0.1
+  port: 26479
+  db: 0
+  password: "CHANGE_ME"
+
+clickhouse:
+  dsn: "clickhouse://default:CHANGE_ME@127.0.0.1:19100/terax_ch"
+
+log:
+  level: info
+  # 日志模式: compact(简约: 网络请求最多3行, 高频轮询200不打body) | verbose(详细: 完整多行 HTTP 头/体与2000字入站body)
+  mode: compact
+  # 外部 HTTP 请求日志风格: compact | bordered | httpie | off (生产推荐设 off)
+  http_log_style: bordered
+  gin_debug_routes: false
+
+public:
+  domain: "https://terax.example.com"
+  public_api_prefix: /api
+
+snapshot:
+  output_dir: "/data/terax/shared/snapshots"
+  # 生产默认关闭匿名整库快照下载；后台下载需登录且具有 terax:snapshot:list 权限
+  public_download_enabled: false
+  # 未来移动端 App 上线后可配置客户端静态 Token（X-Terax-Sync-Token）或 HMAC 签名密钥（X-Terax-Sync-Timestamp + X-Terax-Sync-Signature）
+  client_token: ""
+  # HMAC 使用 Redis 作为唯一防重放账本；Redis 不可用时签名请求返回 503。
+  # 同秒多次请求应携带不同的 X-Terax-Sync-Nonce，并将 nonce 纳入签名。
+  signing_secret: ""
+
+media:
+  driver: rustfs
+  endpoint: "https://oss.example.com"
+  public_base_url: "https://cdn.example.com/terax-media"
+  bucket: "terax-media"
+  region: "us-east-1"
+  access_key: "CHANGE_ME"
+  secret_key: "CHANGE_ME"
+  use_ssl: true
+  local_dir: "/data/terax/shared/uploads/terax-media"
+  local_public_prefix: "/upload/terax-media"

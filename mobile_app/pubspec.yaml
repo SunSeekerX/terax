@@ -1,0 +1,20 @@
+name: terax_mobile_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+workspace:
+  - packages/terax_kit
+  - packages/terax_core
+  - packages/terax_drivers
+  - packages/features/catalog
+  - packages/features/compare
+  - packages/features/ai_lab
+  - packages/features/gaming
+  - packages/features/pc_builder
+  - packages/features/verify_kit
+  - apps/terax_mobile
+
+dev_dependencies:
+  melos: ^6.2.0

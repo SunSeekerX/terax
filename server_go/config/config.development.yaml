@@ -1,0 +1,79 @@
+app:
+  env: development
+  port: 9811
+  api_prefix: /api
+  biz_timezone: "Asia/Shanghai"
+  is_demo_env: false
+  is_open_doc: true
+  # 留空时生成并复用同目录 jwt_secret.local（已被 Git 忽略）；可用 APP_JWT_SECRET 覆盖。
+  jwt_secret: ""
+  token_period: 2592000
+  disable_cron: true
+  upload_path: "../server_data/shared/uploads"
+  enable_server_timing: true
+  mon_diag_public_enabled: false
+
+db:
+  compress: false
+  host: 127.0.0.1
+  port: 33406
+  database: terax_dev
+  user: root
+  password: root
+  max_idle_conns: 10
+  max_open_conns: 100
+  peer_reserved_conns: 0
+  log_mode: false
+
+redis:
+  host: 127.0.0.1
+  port: 26479
+  db: 0
+  password: "terax_dev_redis"
+
+clickhouse:
+  dsn: "clickhouse://default:root@127.0.0.1:19100/terax_ch_dev"
+
+log:
+  level: info
+  # 日志模式: compact(简约: 网络请求最多3行, 高频轮询200不打body) | verbose(详细: 完整多行 HTTP 头/体与2000字入站body)
+  mode: compact
+  # 外部 HTTP 请求日志风格: compact | bordered | httpie | off (mode=compact 时非 off 自动走简约最多3行; 改 mode=verbose 恢复此处详细风格)
+  http_log_style: bordered
+  gin_debug_routes: false
+
+public:
+  domain: "http://127.0.0.1:9811"
+  public_api_prefix: /api
+
+monitor:
+  cron: "0 0 * * * *"
+
+snapshot:
+  output_dir: "../server_data/shared/snapshots"
+  public_download_enabled: false
+  client_token: ""
+  signing_secret: ""
+
+media:
+  # 本地开发默认落盘 local；如需连接 RustFS/S3，请复制到仓库根目录 .env.local（参考 .env.example）或 config.development.local.yaml（均已 gitignore）
+  driver: local
+  endpoint: "https://oss.example.com"
+  public_base_url: "https://cdn.example.com/terax-media"
+  bucket: "terax-media"
+  region: "us-east-1"
+  access_key: ""
+  secret_key: ""
+  use_ssl: true
+  local_dir: "../server_data/shared/uploads/terax-media"
+  local_public_prefix: "/upload/terax-media"
+
+lock_watch:
+  probe_interval_sec: 5
+  stall_warn_sec: 15
+  dump_after_sec: 30
+  dump_min_interval_sec: 120
+  exit_after_sec: 0
+  dump_dir: "logs_dev"
+  slow_wait_warn_ms: 200
+  long_hold_warn_ms: 1000

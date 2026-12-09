@@ -1,0 +1,37 @@
+name: Bug Report
+description: Report a bug in TeraX backend, web console, mobile app, or hardware catalog data
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - Go Backend (`server_go`)
+        - Web Frontend (`server_admin_ui`)
+        - Flutter Mobile App (`mobile_app`)
+        - Hardware Catalog Data (`migrations/seeds` / `enrichment`)
+        - CI / Dev Tools (`server_data/dev_tools`)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Concise summary of the issue and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction Steps
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "OS, Go / Node / Flutter version, browser or Android version"
