@@ -19,6 +19,22 @@ DEPLOY_DIR=$(normalize_deploy_path "$DEPLOY_DIR")
 STAGING_DIR="${DEPLOY_DIR}.staging"
 export SSHPASS
 
+# 在执行任何包管理命令前先屏蔽 SSHPASS，避免生产 SSH 密码泄露给 apt-get 子进程
+ensure_cmd() {
+    local cmd="$1"
+    if command -v "$cmd" >/dev/null 2>&1; then return 0; fi
+    if [ "$(id -u)" -eq 0 ] && command -v apt-get >/dev/null 2>&1; then
+        env -u SSHPASS apt-get update -qq
+        env -u SSHPASS DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$cmd"
+        command -v "$cmd" >/dev/null 2>&1 && return 0
+    fi
+    echo "ERROR: missing ${cmd} in Jenkins agent and cannot auto-install." >&2
+    exit 1
+}
+ensure_cmd sshpass
+ensure_cmd rsync
+command -v node >/dev/null 2>&1 || { echo 'ERROR: missing node in Jenkins agent.' >&2; exit 1; }
+
 log_relative=".agent_tmp/$(ui_date +%Y%m%d)_jenkins_ui_output/${BUILD_NUMBER:-local}"
 log_dir="${REPO_ROOT}/$log_relative"
 mkdir -p "$log_dir"
@@ -33,9 +49,13 @@ if [ -z "$known_hosts" ] || [ ! -s "$known_hosts" ] || ! grep -qvE '^[[:space:]]
     exit 1
 fi
 
+ssh_control_dir=$(mktemp -d /tmp/terax_ui_ssh.XXXXXX)
+chmod 700 "$ssh_control_dir"
 ssh_opts=(-o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known_hosts"
     -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=15
-    -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p "$SSH_PORT")
+    -o ServerAliveInterval=15 -o ServerAliveCountMax=3
+    -o ControlMaster=auto -o ControlPersist=15
+    -o "ControlPath=$ssh_control_dir/master" -p "$SSH_PORT")
 printf -v remote_shell '%q ' sshpass -e ssh "${ssh_opts[@]}"
 remote_host="${SSH_USER}@${SSH_HOST}"
 ssh_command=(sshpass -e ssh "${ssh_opts[@]}" -- "$remote_host")
@@ -48,9 +68,13 @@ cleanup_ui_deploy() {
         rm -rf -- "$trusted_publish_dir"
     fi
     close_staged_input "$staged_input" "${ssh_command[@]}"
-    # 失败兜底清理 Webroot 外侧暂存目录中的上传载荷，绝不在站点暴露归档与发布脚本
-    printf -v clean_cmd 'rm -f -- %q %q %q' "$STAGING_DIR/dist.tar.gz" "$STAGING_DIR/dist.tar.gz.sha256" "$STAGING_DIR/dist.publish.sh"
-    "${ssh_command[@]}" "$clean_cmd" >/dev/null 2>&1 || true
+    # 仅在失败时兜底清理 Webroot 外侧暂存目录中的上传载荷（成功时已由 dist.publish.sh 清理）
+    if [[ "$rc" -ne 0 ]]; then
+        printf -v clean_cmd 'rm -f -- %q %q %q' "$STAGING_DIR/dist.tar.gz" "$STAGING_DIR/dist.tar.gz.sha256" "$STAGING_DIR/dist.publish.sh"
+        "${ssh_command[@]}" "$clean_cmd" >/dev/null 2>&1 || true
+    fi
+    sshpass -e ssh "${ssh_opts[@]}" -O exit -- "$remote_host" >/dev/null 2>&1 || true
+    rm -rf -- "$ssh_control_dir"
     ui_failure "$rc"
 }
 trap cleanup_ui_deploy EXIT

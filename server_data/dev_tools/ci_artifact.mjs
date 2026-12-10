@@ -76,6 +76,7 @@ const verify = async (artifacts, job, build, commit) => {
   requireValue(sumsContent === file.sha256 + '  release.tar.gz\n' + manifestHash + '  ci_manifest.json\n', 'SHA256SUMS 与制品清单不一致')
   const inner = readInnerIdentity(archive)
   for (const key of ['schema_version', 'project', 'component', 'commit', 'ci_job', 'ci_build', 'checks_passed']) requireValue(inner[key] === manifest[key], '归档内 ' + key + ' 与清单不一致')
+  requireValue((inner.build_salt || '') === (manifest.build_salt || ''), '归档内 build_salt 与清单不一致')
   return manifest
 }
 

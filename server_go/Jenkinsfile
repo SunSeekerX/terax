@@ -2,7 +2,6 @@
 // - 仅手动点击「立即构建」(UserIdCause) 且位于受保护分支（main 或 v* 标签）时允许生产部署；非手动触发仅验证并缓存同提交产物
 // - 发布脚本始终直接执行受保护分支检出的源码，不执行缓存目录内的脚本；known_hosts 必须由 Jenkins Secret File 注入
 // - 上线前在 Jenkins Managed File `deploy_targets_json` 配置 `projects.terax_go` 及目标服务器的 `cred_id`、`known_hosts_cred_id`
-import groovy.json.JsonSlurperClassic
 
 pipeline {
     agent any
@@ -33,7 +32,7 @@ pipeline {
                     env.DEPLOY_REQUESTED = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause').isEmpty() ? 'false' : 'true'
                     if (env.DEPLOY_REQUESTED == 'true') {
                         def branchRef = (env.BRANCH_NAME ?: env.GIT_BRANCH ?: '').trim()
-                        def allowedBranch = (!branchRef) || (branchRef ==~ /^(?:origin\/|refs\/heads\/)?main$/) || (branchRef ==~ /^(?:refs\/tags\/)?v[0-9]+\.[0-9]+.*$/)
+                        def allowedBranch = (!branchRef) || (branchRef ==~ /^(?:origin\/|refs\/heads\/)?main$/) || (branchRef ==~ /^(?:origin\/tags\/|refs\/tags\/)?v[0-9]+\.[0-9]+.*$/)
                         if (!allowedBranch && env.ALLOW_NON_MAIN_DEPLOY != 'true') {
                             error("拒绝从非受保护分支 (${branchRef}) 执行生产发布；如需灰度测试请显式设置 ALLOW_NON_MAIN_DEPLOY=true")
                         }
@@ -101,33 +100,11 @@ pipeline {
                     // 始终从经 SHA256SUMS 完整校验且经过 Tar-Slip 安全检查的归档解包，绝不复用未哈希临时目录
                     sh 'node server_data/dev_tools/ci_artifact.mjs extract server_go ci_artifacts "$JOB_NAME" "$VERIFIED_BUILD" release_input "$SOURCE_COMMIT"'
 
-                    def targetJson = ''
+                    def targetRaw = ''
                     configFileProvider([configFile(fileId: 'deploy_targets_json', variable: 'DEPLOY_TARGETS_FILE')]) {
-                        withEnv(['TARGET_PROJECT=terax_go']) {
-                            targetJson = sh(returnStdout: true, script: '''node -e '
-                                const fs = require("node:fs");
-                                const cfg = JSON.parse(fs.readFileSync(process.env.DEPLOY_TARGETS_FILE, "utf8"));
-                                const proj = (cfg.projects || {})[process.env.TARGET_PROJECT];
-                                if (!proj || typeof proj !== "object") {
-                                    throw new Error("deploy_targets_json 缺少项目配置: " + process.env.TARGET_PROJECT);
-                                }
-                                const srv = (cfg.servers || {})[proj.server];
-                                if (!srv || typeof srv !== "object") {
-                                    throw new Error("deploy_targets_json 缺少服务器配置: " + String(proj.server || ""));
-                                }
-                                process.stdout.write(JSON.stringify({
-                                    host: String(srv.host || "").trim(),
-                                    port: String(srv.port ?? "").trim(),
-                                    dir: String(proj.deploy_dir || "/data/terax/go").trim(),
-                                    sharedDir: String(proj.shared_dir || "/data/terax/shared").trim(),
-                                    credId: String(srv.cred_id || "").trim(),
-                                    knownHostsCredId: String(srv.known_hosts_cred_id || "").trim(),
-                                }));
-                            ' ''').trim()
-                        }
+                        targetRaw = sh(returnStdout: true, script: 'node server_data/dev_tools/ci_deploy_target.mjs terax_go deploy-target').trim()
                     }
-
-                    def target = new JsonSlurperClassic().parseText(targetJson)
+                    def target = parseKeyValue(targetRaw)
                     def sshHost = (target.host ?: '').trim()
                     def sshPort = (target.port ?: '').trim()
                     def deployDir = (target.dir ?: '/data/terax/go').trim()
@@ -175,9 +152,33 @@ pipeline {
             sh 'rm -rf release_input ci_artifacts'
         }
         success {
-            echo env.DEPLOY_REQUESTED == 'true'
-                ? "TeraX Go 发布成功 (${env.SOURCE_COMMIT?.take(8) ?: 'HEAD'})。"
-                : "TeraX Go 验证构建完成 (${env.SOURCE_COMMIT?.take(8) ?: 'HEAD'})，未部署。"
+            script {
+                def shortSha = env.SOURCE_COMMIT ? env.SOURCE_COMMIT.take(8) : 'HEAD'
+                if (env.DEPLOY_REQUESTED == 'true') {
+                    echo "TeraX Go 发布成功 (${shortSha})。"
+                } else {
+                    echo "TeraX Go 验证构建完成 (${shortSha})，未部署。"
+                }
+            }
         }
     }
+}
+
+def parseKeyValue(String raw) {
+    def result = [:]
+    if (!raw) {
+        return result
+    }
+    def lines = raw.split('\n')
+    for (int i = 0; i < lines.length; i++) {
+        def line = lines[i].trim()
+        if (!line) {
+            continue
+        }
+        int idx = line.indexOf('=')
+        if (idx > 0) {
+            result[line.substring(0, idx).trim()] = line.substring(idx + 1).trim()
+        }
+    }
+    return result
 }

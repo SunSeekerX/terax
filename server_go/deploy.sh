@@ -222,10 +222,29 @@ trap - ERR
 # ==================== 5. 健康检查 ====================
 
 echo "[5/5] 等待服务就绪..."
-DEPLOY_PORT=$(grep -A8 '^app:' "${CONFIG_FILE}" | grep -E '^[[:space:]]*port:' | head -1 | awk '{print $2}')
+read_app_yaml_field() {
+    local file="$1" field="$2"
+    awk -v key="$field" '
+        /^app:[[:space:]]*(#.*)?$/ { in_app=1; next }
+        in_app && /^[^[:space:]#]/ { exit }
+        in_app {
+            if (match($0, "^[[:space:]]+" key ":[[:space:]]*")) {
+                val = substr($0, RSTART + RLENGTH)
+                sub(/[[:space:]]+#.*$/, "", val)
+                gsub(/^[[:space:]]+|[[:space:]]+$/, "", val)
+                if ((val ~ /^".*"$/) || (val ~ /^'\''.*'\''$/)) {
+                    val = substr(val, 2, length(val) - 2)
+                }
+                print val
+                exit
+            }
+        }
+    ' "$file"
+}
+DEPLOY_PORT=$(read_app_yaml_field "${CONFIG_FILE}" port)
 DEPLOY_PORT="${DEPLOY_PORT:-9811}"
 [[ "$DEPLOY_PORT" =~ ^[1-9][0-9]{0,4}$ ]] || DEPLOY_PORT=9811
-DEPLOY_PREFIX=$(grep -A8 '^app:' "${CONFIG_FILE}" | grep -E '^[[:space:]]*api_prefix:' | head -1 | awk '{print $2}')
+DEPLOY_PREFIX=$(read_app_yaml_field "${CONFIG_FILE}" api_prefix)
 DEPLOY_PREFIX="${DEPLOY_PREFIX:-/api}"
 
 HEALTH_WAIT_SEC="${HEALTH_WAIT_SEC:-600}"

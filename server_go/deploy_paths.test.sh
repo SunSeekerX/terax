@@ -21,16 +21,42 @@ sed -n '/^install_systemd() {/,/^config_start=/{ /^config_start=/d; p; }' "$root
 install_config_if_changed() { cat > "$fixture/$(basename -- "$1")"; }
 mkdir() { :; }
 DIR='/data/terax live %n $literal/go'
+SHARED_DIR='/data/terax live %n $literal/shared'
 BIN_DIR="$DIR/bin"
+RUN_USER=terax
+RUN_GROUP=terax
 SERVICE=terax_go
 DEPLOY_ENV=production
 install_systemd
 install_logrotate
 unset -f mkdir
+grep -Fx 'User=terax' "$fixture/terax_go.service"
+grep -Fx 'Group=terax' "$fixture/terax_go.service"
 grep -Fx 'ExecStart=:"/data/terax live %%n $literal/go/bin/current" -env production' "$fixture/terax_go.service"
 grep -Fx 'WorkingDirectory=/data/terax live %%n $literal/go/.' "$fixture/terax_go.service"
+grep -Fx 'ReadWritePaths=/data/terax live %%n $literal/go/logs /data/terax live %%n $literal/shared' "$fixture/terax_go.service"
 grep -Fx 'StandardOutput=append:/data/terax live %%n $literal/go/logs/stdout.log' "$fixture/terax_go.service"
 grep -Fx '"/data/terax live %n $literal/go/logs/*.log" {' "$fixture/terax_go"
+grep -Fx '    su terax terax' "$fixture/terax_go"
+
+# 校验 deploy.sh 的 YAML 字段解析：兼容引号、行尾注释以及字段缺失时不因 pipefail 崩溃。
+sed -n '/^read_app_yaml_field() {/,/^}/p' "$root/server_go/deploy.sh" > "$fixture/yaml_reader.sh"
+. "$fixture/yaml_reader.sh"
+cat > "$fixture/config_quoted.yaml" <<'YAML'
+app:
+  port: "9822" # custom port
+  api_prefix: '/v2/api' # custom prefix
+other:
+  port: 1234
+YAML
+[[ $(read_app_yaml_field "$fixture/config_quoted.yaml" port) == '9822' ]]
+[[ $(read_app_yaml_field "$fixture/config_quoted.yaml" api_prefix) == '/v2/api' ]]
+cat > "$fixture/config_minimal.yaml" <<'YAML'
+app:
+  name: terax
+YAML
+[[ -z $(read_app_yaml_field "$fixture/config_minimal.yaml" port) ]]
+[[ -z $(read_app_yaml_field "$fixture/config_minimal.yaml" api_prefix) ]]
 
 # 使用实际预备命令中的远端脚本，只在临时目录创建目录。
 sed -n "/^    cat <<'REMOTE_PREPARE'/,/^REMOTE_PREPARE/{ /^    cat /d; /^REMOTE_PREPARE/d; p; }" "$root/server_data/dev_tools/jenkins_go_deploy.sh" > "$fixture/prepare.sh"

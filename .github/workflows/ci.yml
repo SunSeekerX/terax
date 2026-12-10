@@ -50,7 +50,9 @@ jobs:
       - name: Frontend observability SDK tests
         run: node --test packages/frontend_observability/test/*.test.mjs
       - name: Dev tools & publish script tests
-        run: node --test server_data/dev_tools/*.test.js server_admin_ui/scripts/jenkins_publish.test.mjs
+        run: |
+          node --test server_data/dev_tools/*.test.js server_data/dev_tools/*.test.mjs server_admin_ui/scripts/jenkins_publish.test.mjs
+          bash server_go/deploy_paths.test.sh
       - name: Reference scan & frontend script tests
         working-directory: server_admin_ui
         run: |
