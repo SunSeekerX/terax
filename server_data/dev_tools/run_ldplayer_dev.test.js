@@ -65,9 +65,23 @@ test("#3 & #2(recheck) pickLDDeviceSerial never hijacks another emulator or thir
 });
 
 test("#6 hasWorkspacePackageConfig detects mobile_app workspace root package_config.json", () => {
-  const root = path.resolve(__dirname, "..", "..", "mobile_app");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "terax-ld-pkgcfg-"));
   const appDir = path.join(root, "apps", "terax_mobile");
-  assert.equal(hasWorkspacePackageConfig(root, appDir), true);
+  try {
+    fs.mkdirSync(appDir, { recursive: true });
+    assert.equal(hasWorkspacePackageConfig(root, appDir), false);
+
+    fs.mkdirSync(path.join(root, ".dart_tool"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".dart_tool", "package_config.json"), "{}");
+    assert.equal(hasWorkspacePackageConfig(root, appDir), true);
+
+    fs.rmSync(path.join(root, ".dart_tool"), { recursive: true, force: true });
+    fs.mkdirSync(path.join(appDir, ".dart_tool"), { recursive: true });
+    fs.writeFileSync(path.join(appDir, ".dart_tool", "package_config.json"), "{}");
+    assert.equal(hasWorkspacePackageConfig(root, appDir), true);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("Automatic LDPlayer selection requires successful positive identity evidence", () => {
